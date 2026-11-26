@@ -29,7 +29,7 @@ model User {
   namaLengkap   String   @map("nama_lengkap") @db.VarChar(100)
   email         String   @unique @db.VarChar(100)
   password      String   @db.VarChar(255)
-  fotoProfil    String?  @map("foto_profil") @db.VarChar(255)
+  fotoProfil    String?  @map("foto_profil") @db.LongText
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
@@ -43,6 +43,7 @@ model User {
   favorit             Favorit[]
   pengaturanKonten    PengaturanKonten[]
   logAktivitasAdmin   LogAktivitasAdmin[]
+  media               Media[]
 
   @@map("users")
 }
@@ -71,9 +72,12 @@ model Edukasi {
   adminId           String          @map("admin_id") @db.Char(36)
   judul             String          @db.VarChar(255)
   slug              String          @unique @db.VarChar(255)
+  penulis           String?         @db.VarChar(100)
+  ringkasan         String?         @db.Text
   isiKonten         String          @map("isi_konten") @db.LongText
   statusPublikasi   StatusPublikasi @default(Draft) @map("status_publikasi")
   viewCount         Int             @default(0) @map("view_count")
+  foto              String?         @db.LongText
   createdAt         DateTime        @default(now()) @map("created_at")
   updatedAt         DateTime        @updatedAt @map("updated_at")
 
@@ -96,7 +100,7 @@ model MediaKonten {
   id         String    @id @default(uuid()) @db.Char(36)
   edukasiId  String    @map("edukasi_id") @db.Char(36)
   tipeMedia  TipeMedia @map("tipe_media")
-  urlFile    String    @map("url_file") @db.VarChar(255)
+  urlFile    String    @map("url_file") @db.LongText
   keterangan String?   @db.VarChar(255)
 
   edukasi Edukasi @relation(fields: [edukasiId], references: [id], onDelete: Cascade)
@@ -115,12 +119,14 @@ model Resep {
   adminId          String           @map("admin_id") @db.Char(36)
   judulResep       String           @map("judul_resep") @db.VarChar(200)
   slug             String           @unique @db.VarChar(200)
+  kategoriResep    String?          @map("kategori_resep") @db.VarChar(100)
   deskripsi        String           @db.Text
   porsi            Int
   waktuMasakMenit  Int              @map("waktu_masak_menit")
   tingkatKesulitan TingkatKesulitan @map("tingkat_kesulitan")
+  statusPublikasi  String           @default("PUBLISHED") @map("status_publikasi") @db.VarChar(50)
   informasiGizi    String?          @map("informasi_gizi") @db.Text
-  fotoResep        String           @map("foto_resep") @db.VarChar(255)
+  fotoResep        String           @map("foto_resep") @db.LongText
   createdAt        DateTime         @default(now()) @map("created_at")
 
   admin        User          @relation(fields: [adminId], references: [id])
@@ -147,7 +153,7 @@ model LangkahResep {
   resepId     String  @map("resep_id") @db.Char(36)
   nomorUrutan Int     @map("nomor_urutan")
   instruksi   String  @db.Text
-  fotoStep    String? @map("foto_step") @db.VarChar(255)
+  fotoStep    String? @map("foto_step") @db.LongText
 
   resep Resep @relation(fields: [resepId], references: [id], onDelete: Cascade)
 
@@ -184,9 +190,10 @@ model Restoran {
   longitude            Decimal?          @db.Decimal(11, 8)
   nomorSertifikatHalal String?           @map("nomor_sertifikat_halal") @db.VarChar(100)
   statusSertifikasi    StatusSertifikasi @map("status_sertifikasi")
+  statusVerifikasi     String            @default("VERIFIED") @map("status_verifikasi") @db.VarChar(50)
   jamOperasional       String            @map("jam_operasional") @db.VarChar(100)
   kisaranHarga         String            @map("kisaran_harga") @db.VarChar(100)
-  fotoUtama            String            @map("foto_utama") @db.VarChar(255)
+  fotoUtama            String            @map("foto_utama") @db.LongText
   createdAt            DateTime          @default(now()) @map("created_at")
 
   kategoriKuliner KategoriKuliner  @relation(fields: [kategoriKulinerId], references: [id])
@@ -197,19 +204,20 @@ model Restoran {
 }
 
 model WisataHalal {
-  id             String           @id @default(uuid()) @db.Char(36)
-  adminId        String           @map("admin_id") @db.Char(36)
-  namaDestinasi  String           @map("nama_destinasi") @db.VarChar(150)
-  kategoriWisata String           @map("kategori_wisata") @db.VarChar(100)
-  lokasi         String           @db.Text
-  kecamatan      String           @db.VarChar(100)
-  latitude       Decimal?         @db.Decimal(10, 8)
-  longitude      Decimal?         @db.Decimal(11, 8)
-  deskripsi      String           @db.Text
-  hargaTiket     String           @map("harga_tiket") @db.VarChar(100)
-  jamBuka        String           @map("jam_buka") @db.VarChar(100)
-  fotoDestinasi  String           @map("foto_destinasi") @db.VarChar(255)
-  createdAt      DateTime         @default(now()) @map("created_at")
+  id               String           @id @default(uuid()) @db.Char(36)
+  adminId          String           @map("admin_id") @db.Char(36)
+  namaDestinasi    String           @map("nama_destinasi") @db.VarChar(150)
+  kategoriWisata   String           @map("kategori_wisata") @db.VarChar(100)
+  lokasi           String           @db.Text
+  kecamatan        String           @db.VarChar(100)
+  latitude         Decimal?         @db.Decimal(10, 8)
+  longitude        Decimal?         @db.Decimal(11, 8)
+  deskripsi        String           @db.Text
+  hargaTiket       String           @map("harga_tiket") @db.VarChar(100)
+  jamBuka          String           @map("jam_buka") @db.VarChar(100)
+  statusVerifikasi String           @default("VERIFIED") @map("status_verifikasi") @db.VarChar(50)
+  fotoDestinasi    String           @map("foto_destinasi") @db.LongText
+  createdAt        DateTime         @default(now()) @map("created_at")
 
   admin          User             @relation(fields: [adminId], references: [id])
   fasilitasHalal FasilitasHalal[]
@@ -239,7 +247,7 @@ model UlasanRestoran {
   userId     String   @map("user_id") @db.Char(36)
   rating     Int      @db.TinyInt
   komentar   String   @db.Text
-  fotoUlasan String?  @map("foto_ulasan") @db.VarChar(255)
+  fotoUlasan String?  @map("foto_ulasan") @db.LongText
   createdAt  DateTime @default(now()) @map("created_at")
 
   restoran Restoran @relation(fields: [restoranId], references: [id], onDelete: Cascade)
@@ -318,4 +326,22 @@ model LogAktivitasAdmin {
   admin User @relation(fields: [adminId], references: [id])
 
   @@map("log_aktivitas_admin")
+}
+
+model Media {
+  id              String   @id @default(uuid()) @db.Char(36)
+  adminId         String?  @map("admin_id") @db.Char(36)
+  judul           String   @db.VarChar(255)
+  tipeMedia       String   @map("tipe_media") @db.VarChar(50)
+  embedUrl        String?  @map("embed_url") @db.VarChar(255)
+  host            String?  @db.VarChar(100)
+  narasumber      String?  @db.VarChar(150)
+  deskripsi       String?  @db.Text
+  statusPublikasi String   @default("PUBLISHED") @map("status_publikasi") @db.VarChar(50)
+  foto            String?  @db.LongText
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  admin User? @relation(fields: [adminId], references: [id])
+
+  @@map("media")
 }

@@ -9,6 +9,11 @@ import KulinerPage from '../pages/public/KulinerPage';
 import ResepPage from '../pages/public/ResepPage';
 import ArtikelPage from '../pages/public/ArtikelPage';
 import PodcastPage from '../pages/public/PodcastPage';
+import WisataDetailPage from '../pages/public/WisataDetailPage';
+import KulinerDetailPage from '../pages/public/KulinerDetailPage';
+import ResepDetailPage from '../pages/public/ResepDetailPage';
+import ArtikelDetailPage from '../pages/public/ArtikelDetailPage';
+import PodcastDetailPage from '../pages/public/PodcastDetailPage';
 
 // Admin
 import ProtectedAdminRoute from '../pages/admin/ProtectedAdminRoute';
@@ -47,14 +52,15 @@ const AppRoutes = () => {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginForm />} />
         <Route path="/wisata" element={<WisataPage />} />
-        <Route path="/wisata/:id" element={<WisataPage />} />
+        <Route path="/wisata/:id" element={<WisataDetailPage />} />
         <Route path="/kuliner" element={<KulinerPage />} />
-        <Route path="/kuliner/:id" element={<KulinerPage />} />
+        <Route path="/kuliner/:id" element={<KulinerDetailPage />} />
         <Route path="/resep" element={<ResepPage />} />
-        <Route path="/resep/:id" element={<ResepPage />} />
+        <Route path="/resep/:id" element={<ResepDetailPage />} />
         <Route path="/artikel" element={<ArtikelPage />} />
-        <Route path="/artikel/:id" element={<ArtikelPage />} />
+        <Route path="/artikel/:id" element={<ArtikelDetailPage />} />
         <Route path="/podcast" element={<PodcastPage />} />
+        <Route path="/podcast/:id" element={<PodcastDetailPage />} />
 
         {/* Lupa Password */}
         <Route

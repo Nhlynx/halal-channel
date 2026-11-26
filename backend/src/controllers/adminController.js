@@ -1,513 +1,158 @@
 const prisma = require('../config/db');
 const bcrypt = require('bcryptjs');
 
-// Mock data awal untuk menjamin fungsionalitas visual jika database MySQL lokal belum diaktifkan
-let mockKuliner = [
-  {
-    id: 'k-1',
-    namaRestoran: 'Chuseok Korean Halal BBQ',
-    kategoriKuliner: 'Restoran Korea Halal',
-    statusSertifikasi: 'Terverifikasi BPJPH',
-    nomorSertifikatHalal: 'ID32110001234560124',
-    alamat: 'Jl. Margonda Raya No. 120',
-    kecamatan: 'Beji',
-    latitude: -6.3688,
-    longitude: 106.8332,
-    kisaranHarga: '$$',
-    jamOperasional: '10:00 - 22:00 WIB',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'k-2',
-    namaRestoran: 'Kedai Koro Pedang Nusantara',
-    kategoriKuliner: 'F&B Lokal Depok',
-    statusSertifikasi: 'Self Declare',
-    nomorSertifikatHalal: 'ID32110009876540224',
-    alamat: 'Jl. Raya Sawangan No. 45',
-    kecamatan: 'Pancoran Mas',
-    latitude: -6.3982,
-    longitude: 106.8123,
-    kisaranHarga: '$',
-    jamOperasional: '08:00 - 21:00 WIB',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'k-3',
-    namaRestoran: 'Seoul Tteokbokki & Ramyun Halal',
-    kategoriKuliner: 'Restoran Korea Halal',
-    statusSertifikasi: 'Proses',
-    nomorSertifikatHalal: 'Dalam Proses Uji LPH',
-    alamat: 'Jl. Juanda No. 88',
-    kecamatan: 'Sukmajaya',
-    latitude: -6.3812,
-    longitude: 106.8456,
-    kisaranHarga: '$$',
-    jamOperasional: '11:00 - 21:30 WIB',
-    statusVerifikasi: 'IN_REVIEW',
-    foto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'k-4',
-    namaRestoran: 'Warung Sate Halal Pak Didi',
-    kategoriKuliner: 'F&B Lokal Depok',
-    statusSertifikasi: 'Terverifikasi BPJPH',
-    nomorSertifikatHalal: 'ID32110004567890324',
-    alamat: 'Jl. Ir. H. Juanda No. 45',
-    kecamatan: 'Beji',
-    latitude: -6.3701,
-    longitude: 106.8300,
-    kisaranHarga: '$',
-    jamOperasional: '09:00 - 22:00 WIB',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'k-5',
-    namaRestoran: 'Nasi Padang Mande Riang Halal',
-    kategoriKuliner: 'F&B Lokal Depok',
-    statusSertifikasi: 'Terverifikasi BPJPH',
-    nomorSertifikatHalal: 'ID32110007654320524',
-    alamat: 'Jl. Siliwangi No. 88',
-    kecamatan: 'Pancoran Mas',
-    latitude: -6.3990,
-    longitude: 106.8120,
-    kisaranHarga: '$',
-    jamOperasional: '07:00 - 22:00 WIB',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'k-6',
-    namaRestoran: 'Resto Seoul Kitchen Halal Certified',
-    kategoriKuliner: 'Restoran Korea Halal',
-    statusSertifikasi: 'Terverifikasi BPJPH',
-    nomorSertifikatHalal: 'ID32110008888880624',
-    alamat: 'Grand Depok City Mall Lt. 2',
-    kecamatan: 'Cimanggis',
-    latitude: -6.3750,
-    longitude: 106.8500,
-    kisaranHarga: '$$$',
-    jamOperasional: '10:00 - 22:00 WIB',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-];
+// Helper untuk format data konsisten
+const formatRestoran = (r) => ({
+  id: r.id,
+  namaRestoran: r.namaRestoran,
+  kategoriKuliner: r.kategoriKuliner?.namaKategori || 'Restoran Korea Halal',
+  kategori: r.kategoriKuliner?.namaKategori || 'Restoran Korea Halal',
+  statusSertifikasi:
+    r.statusSertifikasi === 'Terverifikasi_BPJPH'
+      ? 'Terverifikasi BPJPH'
+      : r.statusSertifikasi === 'Self_Declare'
+      ? 'Self Declare'
+      : r.statusSertifikasi,
+  nomorSertifikatHalal: r.nomorSertifikatHalal || '',
+  alamat: r.alamat || '',
+  kecamatan: r.kecamatan || '',
+  latitude: r.latitude ? Number(r.latitude) : -6.3688,
+  longitude: r.longitude ? Number(r.longitude) : 106.8332,
+  kisaranHarga: r.kisaranHarga || '$$',
+  jamOperasional: r.jamOperasional || '10:00 - 22:00 WIB',
+  statusVerifikasi: r.statusVerifikasi || 'VERIFIED',
+  foto: r.fotoUtama || '',
+  fotoUtama: r.fotoUtama || '',
+  createdAt: r.createdAt,
+});
 
-let mockArtikel = [
-  {
-    id: 'a-1',
-    judul: 'Titik Kritis Bahan Baku Halal pada Makanan Olahan Modern',
-    slug: 'titik-kritis-bahan-baku-halal-olahan-modern',
-    kategori: 'Sains Pangan',
-    penulis: 'Dr. Ir. Siti Halimah, M.Sc.',
-    ringkasan: 'Mengenal enzim, emulsifier E471, dan gelatin dalam pangan olahan impor — mana yang aman, mana yang harus diwaspadai.',
-    isiKonten: 'Pembahasan mendalam tentang proses identifikasi bahan turunan hewani pada produk pangan olahan modern...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '7 menit',
-    foto: 'https://images.unsplash.com/photo-1532094349884-543559c3661a?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'a-2',
-    judul: 'Panduan Wisata Kuliner Korea Ramah Muslim di Jabodetabek',
-    slug: 'panduan-wisata-kuliner-korea-ramah-muslim',
-    kategori: 'Survival Guide',
-    penulis: 'Admin Riset Halal',
-    ringkasan: 'Daftar lengkap restoran Korea yang bebas mirin, arak masak, dan berstatus halal resmi di area Jabodetabek.',
-    isiKonten: 'Kajian substitusi bahan autentik Korea dengan bumbu halal bersertifikat...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '5 menit',
-    foto: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'a-3',
-    judul: 'Uji Lab Tersembunyi: Bagaimana BPJPH Memverifikasi Kehalalan Produk Impor',
-    slug: 'uji-lab-tersembunyi-cara-bpjph-verifikasi',
-    kategori: 'Edukasi Halal',
-    penulis: 'Tim Halal Channel',
-    ringkasan: 'Proses panjang di balik segel halal — mulai dari sampling produk, uji DNA babi, hingga audit rantai pasok.',
-    isiKonten: 'Proses verifikasi kehalalan produk impor melibatkan serangkaian uji laboratorium yang ketat...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '6 menit',
-    foto: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'a-4',
-    judul: 'Wisata Halal Ramadhan: 10 Destinasi Favorit Muslim di Jawa Barat',
-    slug: 'wisata-halal-ramadhan-10-destinasi-jawa-barat',
-    kategori: 'Travel Halal',
-    penulis: 'Redaksi RPNN',
-    ringkasan: 'Panduan lengkap destinasi wisata halal di Jawa Barat yang cocok untuk liburan Ramadhan bersama keluarga.',
-    isiKonten: 'Jawa Barat menyimpan banyak destinasi wisata ramah Muslim yang cocok untuk dikunjungi selama Ramadhan...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '8 menit',
-    foto: 'https://images.unsplash.com/photo-1537031503481-5a1f9b7f2bae?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'a-5',
-    judul: 'Mengenal Koro Pedang: Superfood Lokal Depok Pengganti Kedelai Impor',
-    slug: 'mengenal-koro-pedang-superfood-lokal-depok',
-    kategori: 'Sains Pangan',
-    penulis: 'Dr. Ahmad Fauzan, M.Gizi',
-    ringkasan: 'Kacang koro pedang khas Depok mengandung protein tinggi dan berpotensi menggantikan kedelai impor dalam industri pangan halal.',
-    isiKonten: 'Koro pedang (Canavalia ensiformis) adalah tanaman legum yang kaya protein dan tumbuh subur di Depok...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '5 menit',
-    foto: 'https://images.unsplash.com/photo-1502741338009-cac2772e18bc?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'a-6',
-    judul: 'Gochujang Halal vs Non-Halal: Cara Membedakannya di Label Produk',
-    slug: 'gochujang-halal-vs-non-halal-cara-membedakan',
-    kategori: 'Sains Pangan',
-    penulis: 'Chef Hana Ramadhani',
-    ringkasan: 'Panduan praktis membaca label produk bumbu Korea — kapan gochujang aman dikonsumsi dan kapan harus dihindari.',
-    isiKonten: 'Gochujang adalah pasta cabai fermentasi Korea yang menjadi bumbu andalan...',
-    statusPublikasi: 'PUBLISHED',
-    waktuBaca: '4 menit',
-    foto: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-];
+const formatEdukasi = (e) => ({
+  id: e.id,
+  judul: e.judul,
+  slug: e.slug,
+  kategori: e.kategoriEdukasi?.namaKategori || 'Sains Pangan',
+  penulis: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
+  ringkasan: e.ringkasan || (e.isiKonten ? e.isiKonten.slice(0, 180) + '...' : ''),
+  isiKonten: e.isiKonten || '',
+  statusPublikasi: e.statusPublikasi === 'Published' ? 'PUBLISHED' : 'DRAFT',
+  waktuBaca: `${Math.max(3, Math.ceil((e.isiKonten?.length || 500) / 400))} menit`,
+  foto: e.foto || 'https://images.unsplash.com/photo-1532094349884-543559c3661a?w=800&q=80',
+  createdAt: e.createdAt,
+});
 
-let mockResep = [
-  {
-    id: 'r-1',
-    judulResep: 'Bulgogi Daging Sapi Saus Apel Halal Tanpa Mirin',
-    slug: 'bulgogi-daging-sapi-halal-tanpa-mirin',
-    kategoriResep: 'Olahan Sehat',
-    porsi: 4,
-    waktuMasakMenit: 30,
-    tingkatKesulitan: 'Sedang',
-    deskripsi: 'Resep bulgogi autentik Korea menggunakan perasan buah pir & apel sebagai pengganti arak beras. Halal, lezat, dan tersertifikasi.',
-    bahanBahan: '500g Daging Sapi Has Luar\n1 Buah Pir Korea (parut)\n1 Buah Apel (parut)\n4 sdm Kecap Asin Halal\n2 sdm Minyak Wijen Halal\n3 siung Bawang Putih\n1 sdm Gula Merah\nBawang Bombay',
-    instruksi: '1. Iris daging sapi tipis-tipis.\n2. Campurkan parutan pir, apel, kecap asin, minyak wijen, bawang putih, dan gula merah.\n3. Marinasi daging selama minimal 30 menit.\n4. Panaskan wajan anti lengket, masak daging hingga matang kecoklatan.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'r-2',
-    judulResep: 'Nugget Tempe Koro Pedang Sumber Protein Nabati',
-    slug: 'nugget-tempe-koro-pedang',
-    kategoriResep: 'Pangan Lokal / Koro Pedang',
-    porsi: 6,
-    waktuMasakMenit: 45,
-    tingkatKesulitan: 'Mudah',
-    deskripsi: 'Inovasi olahan pangan lokal kacang koro pedang khas Depok yang bergizi tinggi dan cocok sebagai camilan sehat keluarga.',
-    bahanBahan: '300g Tempe Koro Pedang\n2 siung Bawang Putih\n1 sdt Garam\n1/2 sdt Merica\nTepung Panir Halal\n2 Butir Telur',
-    instruksi: '1. Kukus tempe hingga empuk.\n2. Haluskan bersama bumbu-bumbu.\n3. Bentuk adonan menjadi nugget.\n4. Celup ke telur, balur panir.\n5. Kukus 15 menit, lalu goreng hingga kuning keemasan.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'r-3',
-    judulResep: 'Tteokbokki Halal: Versi Autentik Tanpa Alkohol',
-    slug: 'tteokbokki-halal-tanpa-alkohol',
-    kategoriResep: 'Olahan Sehat',
-    porsi: 3,
-    waktuMasakMenit: 25,
-    tingkatKesulitan: 'Mudah',
-    deskripsi: 'Tteokbokki halal dengan gochujang bersertifikat BPJPH, tanpa arak masak, sempurna untuk makan siang.',
-    bahanBahan: '400g Tteok (Kue Beras Korea)\n3 sdm Gochujang Halal Bersertifikat\n2 sdm Kecap Asin Halal\n1 sdm Gula\n2 siung Bawang Putih\nDaun Bawang',
-    instruksi: '1. Rendam tteok dalam air hangat 10 menit.\n2. Tumis bawang putih, masukkan gochujang.\n3. Tambahkan air 300ml, masak hingga mendidih.\n4. Masukkan tteok, aduk rata hingga saus mengental.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'r-4',
-    judulResep: 'Bibimbap Halal — Rasa Autentik, 100% Thayyib',
-    slug: 'bibimbap-halal',
-    kategoriResep: 'Olahan Sehat',
-    porsi: 2,
-    waktuMasakMenit: 35,
-    tingkatKesulitan: 'Sedang',
-    deskripsi: 'Bibimbap dengan sayuran segar, daging sapi halal, dan telur setengah matang. Sehat, bergizi, dan 100% halal.',
-    bahanBahan: '2 porsi Nasi Putih\n200g Daging Sapi (iris)\n2 Butir Telur\nBayam, Wortel, Tauge\n2 sdm Gochujang Halal\n1 sdm Minyak Wijen Halal',
-    instruksi: '1. Tumis masing-masing sayuran secara terpisah.\n2. Masak daging sapi dengan bumbu halal.\n3. Susun nasi di mangkuk, tata sayuran dan daging.\n4. Tambahkan telur ceplok setengah matang.\n5. Sajikan dengan gochujang halal.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'r-5',
-    judulResep: 'Rendang Daging Sapi Premium — Resep Minangkabau Asli',
-    slug: 'rendang-daging-sapi-premium',
-    kategoriResep: 'Pangan Lokal / Koro Pedang',
-    porsi: 6,
-    waktuMasakMenit: 120,
-    tingkatKesulitan: 'Sulit',
-    deskripsi: 'Rendang otentik Minangkabau dengan santan kelapa segar, cabai merah keriting, dan rempah pilihan. 100% halal.',
-    bahanBahan: '1 kg Daging Sapi (potong dadu)\n1 liter Santan Kelapa Segar\n8 buah Cabai Merah Keriting\n4 siung Bawang Putih\n8 siung Bawang Merah\n2 batang Serai\nLengkuas, Jahe, Kunyit',
-    instruksi: '1. Haluskan semua bumbu kecuali serai dan lengkuas.\n2. Tumis bumbu halus, masukkan serai dan lengkuas.\n3. Masukkan daging, aduk rata dengan bumbu.\n4. Tuang santan, masak api sedang sambil sesekali diaduk.\n5. Masak hingga santan surut dan daging berwarna kecoklatan (±2 jam).',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'r-6',
-    judulResep: 'Japchae Halal: Mie Glass Noodle Korea Tanpa Mirin',
-    slug: 'japchae-halal-tanpa-mirin',
-    kategoriResep: 'Olahan Sehat',
-    porsi: 3,
-    waktuMasakMenit: 25,
-    tingkatKesulitan: 'Mudah',
-    deskripsi: 'Japchae dengan sayuran warna-warni dan daging sapi tipis, menggunakan kecap halal tanpa mirin.',
-    bahanBahan: '200g Dangmyeon (Mie Kaca Korea)\n150g Daging Sapi (iris tipis)\nSpinach, Wortel, Jamur Shiitake, Paprika\n3 sdm Kecap Asin Halal\n1 sdm Minyak Wijen Halal\n1 sdm Gula',
-    instruksi: '1. Rendam dan rebus mie kaca hingga al dente.\n2. Tumis setiap sayuran secara terpisah.\n3. Masak daging dengan kecap asin halal.\n4. Campur semua bahan, tambahkan minyak wijen dan gula.\n5. Aduk rata di api kecil hingga bumbu meresap.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-];
+const formatResep = (r) => {
+  const bahanText =
+    Array.isArray(r.bahanResep) && r.bahanResep.length > 0
+      ? r.bahanResep.map((b) => (b.takaran ? `${b.takaran} ${b.namaBahan}` : b.namaBahan)).join('\n')
+      : r.deskripsi || '';
+  const instruksiText =
+    Array.isArray(r.langkahResep) && r.langkahResep.length > 0
+      ? r.langkahResep.map((l) => `${l.nomorUrutan}. ${l.instruksi}`).join('\n')
+      : '';
 
-let mockWisata = [
-  {
-    id: 'w-1',
-    namaDestinasi: 'Taman Hutan Raya Depok & Kawasan Religi Situ Pengasinan',
-    kategoriWisata: 'Wisata Alam',
-    lokasi: 'Jl. Pengasinan Raya, Sawangan',
-    kecamatan: 'Sawangan',
-    latitude: -6.4214,
-    longitude: 106.7645,
-    fasilitas: ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal', 'Toilet Ramah Muslim'],
-    jamBuka: '07:00 - 17:30 WIB',
-    hargaTiket: 'Rp 5.000 / orang',
-    deskripsi: 'Destinasi wisata hijau yang asri dengan kemudahan sarana ibadah di setiap titik utama kawasan.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'w-2',
-    namaDestinasi: 'Masjid Dian Al-Mahri (Masjid Kubah Emas) Depok',
-    kategoriWisata: 'Wisata Religi',
-    lokasi: 'Jl. Meruyung Raya, Cinere',
-    kecamatan: 'Cinere',
-    fasilitas: ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal', 'Parkir Luas'],
-    jamBuka: '04:00 - 21:00 WIB',
-    hargaTiket: 'Gratis',
-    deskripsi: 'Masjid megah berlapis kubah emas murni, landmark religi kebanggaan Kota Depok yang terbuka untuk umum.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'w-3',
-    namaDestinasi: 'Kampung Budaya Betawi Setu Babakan',
-    kategoriWisata: 'Wisata Budaya',
-    lokasi: 'Jl. RM. Kahfi II, Jagakarsa',
-    kecamatan: 'Beji',
-    fasilitas: ['Musholla Bersih', 'Kuliner Halal', 'Area Parkir'],
-    jamBuka: '09:00 - 17:00 WIB',
-    hargaTiket: 'Rp 10.000 / orang',
-    deskripsi: 'Kawasan pelestarian budaya Betawi dengan pertunjukan seni, kuliner khas, dan nuansa kampung halaman autentik.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'w-4',
-    namaDestinasi: 'Danau Situ Rawa Besar Depok',
-    kategoriWisata: 'Wisata Alam',
-    lokasi: 'Pancoran Mas, Depok',
-    kecamatan: 'Pancoran Mas',
-    fasilitas: ['Musholla Bersih', 'Kuliner Halal', 'Spot Foto'],
-    jamBuka: '06:00 - 18:00 WIB',
-    hargaTiket: 'Gratis',
-    deskripsi: 'Danau buatan alami dengan suasana sejuk dan spot foto instagramable, cocok untuk keluarga Muslim.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'w-5',
-    namaDestinasi: 'Taman Wisata Matahari Puncak',
-    kategoriWisata: 'Wisata Keluarga',
-    lokasi: 'Jl. Raya Puncak KM 93, Bogor',
-    kecamatan: 'Cimanggis',
-    fasilitas: ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal', 'Area Bermain'],
-    jamBuka: '08:00 - 17:00 WIB',
-    hargaTiket: 'Rp 60.000 / orang',
-    deskripsi: 'Taman hiburan keluarga dengan kolam renang, wahana, dan fasilitas ibadah lengkap.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1575783970733-1aaedde1db74?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'w-6',
-    namaDestinasi: 'Pesona Alam Eco Resort Puncak',
-    kategoriWisata: 'Wisata Keluarga',
-    lokasi: 'Jl. Hanjawar, Pacet, Cianjur',
-    kecamatan: 'Sukmajaya',
-    fasilitas: ['Musholla Bersih', 'Kuliner Halal', 'Penginapan Ramah Muslim'],
-    jamBuka: 'Buka 24 Jam',
-    hargaTiket: 'Mulai Rp 350.000',
-    deskripsi: 'Resort eko-wisata di lereng pegunungan dengan konsep ramah Muslim dan pemandangan alam yang memukau.',
-    statusVerifikasi: 'VERIFIED',
-    foto: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-];
-
-let mockMedia = [
-  {
-    id: 'm-1',
-    judul: 'Podcast Halal Insight Ep. 01: Mengupas Titik Kritis Daging Impor',
-    tipeMedia: 'AUDIO_PODCAST',
-    embedUrl: 'https://open.spotify.com/episode/sample',
-    host: 'Ahmad Faiz',
-    narasumber: 'Prof. Bambang (LPPOM Halal Auditor)',
-    deskripsi: 'Dialog santai model Escape membahas seluk beluk audit rumah potong hewan luar negeri dan apa yang perlu konsumen tahu.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'm-2',
-    judul: 'Shorts: 3 Ciri Restoran Korea yang Menggunakan Bumbu Halal Bersertifikat',
-    tipeMedia: 'VIDEO_SHORTS',
-    embedUrl: 'https://youtube.com/shorts/sample',
-    host: 'Dian Laksmi',
-    narasumber: 'Chef Hana (Halal Korean Culinary)',
-    deskripsi: 'Tips cepat 60 detik membedakan gochujang halal bersertifikasi BPJPH dari produk yang belum tersertifikasi.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'm-3',
-    judul: 'Podcast Ep. 02: Resep Ramadhan — Masakan Korea Halal untuk Sahur & Iftar',
-    tipeMedia: 'AUDIO_PODCAST',
-    embedUrl: 'https://open.spotify.com/episode/sample2',
-    host: 'Ahmad Faiz',
-    narasumber: 'Chef Sari Nurul (Korean Halal Cook)',
-    deskripsi: 'Inspirasi menu sahur dan buka puasa dengan masakan Korea halal yang praktis, bergizi, dan lezat.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=800&q=80',
-    createdAt: new Date().toISOString(),
-  },
-];
-
-let mockLogs = [
-  {
-    id: 'log-1',
-    waktu: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-    adminName: 'Admin Halal Channel',
-    adminEmail: 'admin@rpnn.depok.go.id',
-    aksi: 'CREATE',
-    modulTarget: 'KULINER',
-    deskripsi: "Menambahkan restoran baru 'Chuseok Korean Halal BBQ'",
-  },
-  {
-    id: 'log-2',
-    waktu: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-    adminName: 'Admin Halal Channel',
-    adminEmail: 'admin@rpnn.depok.go.id',
-    aksi: 'VERIFY',
-    modulTarget: 'KULINER',
-    deskripsi: "Menyetujui verifikasi restoran Korea Halal 'Chuseok Korean Halal BBQ'",
-  },
-  {
-    id: 'log-3',
-    waktu: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-    adminName: 'Admin Halal Channel',
-    adminEmail: 'admin@rpnn.depok.go.id',
-    aksi: 'CREATE',
-    modulTarget: 'ARTIKEL_EDUKASI',
-    deskripsi: "Mempublikasikan artikel 'Titik Kritis Bahan Baku Halal pada Makanan Olahan Modern'",
-  },
-  {
-    id: 'log-4',
-    waktu: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-    adminName: 'Admin Halal Channel',
-    adminEmail: 'admin@rpnn.depok.go.id',
-    aksi: 'LOGIN',
-    modulTarget: 'USER',
-    deskripsi: 'Sesi masuk administrator berhasil via IP 127.0.0.1',
-  },
-];
-
-let mockUsers = [
-  {
-    id: 'dec2eef8-8bc2-4d05-acff-24226feeecbe',
-    namaLengkap: 'Admin Halal Channel',
-    email: 'admin@rpnn.depok.go.id',
-    role: 'Admin',
-    createdAt: new Date().toISOString(),
-  },
-];
-
-// Helper untuk mencatat log aktivitas
-const recordAuditLog = async (adminUser, aksi, modulTarget, deskripsi) => {
-  const newLog = {
-    id: `log-${Date.now()}`,
-    waktu: new Date().toISOString(),
-    adminName: adminUser?.namaLengkap || 'Admin Halal Channel',
-    adminEmail: adminUser?.email || 'admin@rpnn.depok.go.id',
-    aksi,
-    modulTarget,
-    deskripsi,
+  return {
+    id: r.id,
+    judulResep: r.judulResep,
+    slug: r.slug,
+    kategoriResep: r.kategoriResep || 'Olahan Sehat',
+    porsi: r.porsi || 4,
+    waktuMasakMenit: r.waktuMasakMenit || 30,
+    tingkatKesulitan: r.tingkatKesulitan || 'Sedang',
+    deskripsi: r.deskripsi || '',
+    bahanBahan: bahanText,
+    bahan: Array.isArray(r.bahanResep) ? r.bahanResep.map((b) => ({ nama: b.namaBahan, takaran: b.takaran })) : [],
+    instruksi: instruksiText,
+    langkah: Array.isArray(r.langkahResep) ? r.langkahResep.map((l) => ({ nomor: l.nomorUrutan, text: l.instruksi })) : [],
+    statusPublikasi: r.statusPublikasi || 'PUBLISHED',
+    foto: r.fotoResep || '',
+    fotoResep: r.fotoResep || '',
+    createdAt: r.createdAt,
   };
-  mockLogs.unshift(newLog);
-
-  try {
-    if (adminUser?.id) {
-      await prisma.logAktivitasAdmin.create({
-        data: {
-          adminId: adminUser.id,
-          aksi: aksi === 'CREATE' ? 'Create' : aksi === 'UPDATE' ? 'Update' : 'Delete',
-          modulTarget,
-          keterangan: deskripsi,
-        },
-      });
-    }
-  } catch (err) {
-    // Non-blocking log catch
-  }
 };
 
+const formatWisata = (w) => ({
+  id: w.id,
+  namaDestinasi: w.namaDestinasi,
+  kategoriWisata: w.kategoriWisata || 'Wisata Alam',
+  lokasi: w.lokasi || '',
+  kecamatan: w.kecamatan || '',
+  latitude: w.latitude ? Number(w.latitude) : -6.4214,
+  longitude: w.longitude ? Number(w.longitude) : 106.7645,
+  fasilitas:
+    Array.isArray(w.fasilitasHalal) && w.fasilitasHalal.length > 0
+      ? w.fasilitasHalal.map((f) => f.jenisFasilitas)
+      : ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal'],
+  jamBuka: w.jamBuka || '08:00 - 17:00 WIB',
+  hargaTiket: w.hargaTiket || 'Gratis',
+  deskripsi: w.deskripsi || '',
+  statusVerifikasi: w.statusVerifikasi || 'VERIFIED',
+  foto: w.fotoDestinasi || '',
+  fotoDestinasi: w.fotoDestinasi || '',
+  createdAt: w.createdAt,
+});
+
+const formatMedia = (m) => ({
+  id: m.id,
+  judul: m.judul,
+  tipeMedia: m.tipeMedia || 'AUDIO_PODCAST',
+  embedUrl: m.embedUrl || '',
+  host: m.host || 'Host Halal Channel',
+  narasumber: m.narasumber || '',
+  deskripsi: m.deskripsi || '',
+  statusPublikasi: m.statusPublikasi || 'PUBLISHED',
+  foto: m.foto || 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
+  createdAt: m.createdAt,
+});
+
+const formatLog = (l) => ({
+  id: l.id,
+  waktu: l.createdAt,
+  adminName: l.admin?.namaLengkap || 'Admin Halal Channel',
+  adminEmail: l.admin?.email || 'admin@rpnn.depok.go.id',
+  aksi: String(l.aksi).toUpperCase(),
+  modulTarget: l.modulTarget,
+  deskripsi: l.keterangan,
+  createdAt: l.createdAt,
+});
+
+// Helper untuk dapatkan admin default
+const getDefaultAdminId = async (req) => {
+  if (req.user?.id) return req.user.id;
+  const admin = await prisma.user.findFirst({
+    where: { role: { namaRole: 'Admin' } },
+  });
+  return admin ? admin.id : null;
+};
+
+// Helper slug generator
+const generateSlug = (text) => {
+  return (
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '') + `-${Date.now().toString().slice(-4)}`
+  );
+};
+
+// ========================================================
 // 1. GET /api/admin/dashboard/stats
+// ========================================================
 const getDashboardStats = async (req, res) => {
   try {
-    let totalArtikel = mockArtikel.length;
-    let totalResep = mockResep.length;
-    let totalKuliner = mockKuliner.length;
-    let totalWisata = mockWisata.length;
-    let totalMedia = mockMedia.length;
+    const [totalArtikel, totalResep, totalKuliner, totalWisata, totalMedia, restos] = await Promise.all([
+      prisma.edukasi.count(),
+      prisma.resep.count(),
+      prisma.restoran.count(),
+      prisma.wisataHalal.count(),
+      prisma.media.count(),
+      prisma.restoran.findMany({ select: { statusVerifikasi: true } }),
+    ]);
 
-    try {
-      const [dbArtikel, dbResep, dbResto, dbWisata] = await Promise.all([
-        prisma.edukasi.count(),
-        prisma.resep.count(),
-        prisma.restoran.count(),
-        prisma.wisataHalal.count(),
-      ]);
-      if (dbArtikel > 0) totalArtikel = dbArtikel;
-      if (dbResep > 0) totalResep = dbResep;
-      if (dbResto > 0) totalKuliner = dbResto;
-      if (dbWisata > 0) totalWisata = dbWisata;
-    } catch {
-      // Menggunakan mock data statistik
-    }
-
-    const verifiedCount = mockKuliner.filter((k) => k.statusVerifikasi === 'VERIFIED').length;
-    const reviewCount = mockKuliner.filter((k) => k.statusVerifikasi === 'IN_REVIEW').length;
-    const draftCount = mockKuliner.filter((k) => k.statusVerifikasi === 'DRAFT').length;
+    const verifiedCount = restos.filter((r) => r.statusVerifikasi === 'VERIFIED').length;
+    const reviewCount = restos.filter((r) => r.statusVerifikasi === 'IN_REVIEW').length;
+    const draftCount = restos.filter((r) => r.statusVerifikasi === 'DRAFT').length;
 
     return res.status(200).json({
       success: true,
@@ -526,6 +171,7 @@ const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error('Error stats:', error);
     return res.status(500).json({
       success: false,
       message: 'Gagal mengambil data statistik dashboard.',
@@ -533,41 +179,25 @@ const getDashboardStats = async (req, res) => {
   }
 };
 
+// ========================================================
 // 2. GET /api/admin/logs
+// ========================================================
 const getLogs = async (req, res) => {
   try {
-    try {
-      const dbLogs = await prisma.logAktivitasAdmin.findMany({
-        take: 30,
-        orderBy: { createdAt: 'desc' },
-        include: { admin: { select: { namaLengkap: true, email: true } } },
-      });
-      if (dbLogs.length > 0) {
-        const formatted = dbLogs.map((l) => ({
-          id: l.id,
-          waktu: l.createdAt,
-          adminName: l.admin?.namaLengkap || 'Admin',
-          adminEmail: l.admin?.email || 'admin@rpnn.depok.go.id',
-          aksi: l.aksi.toUpperCase(),
-          modulTarget: l.modulTarget,
-          deskripsi: l.keterangan,
-        }));
-        return res.status(200).json({
-          success: true,
-          message: 'Berhasil mengambil data log aktivitas',
-          data: formatted,
-        });
-      }
-    } catch {
-      // Fallback ke mockLogs
-    }
+    const dbLogs = await prisma.logAktivitasAdmin.findMany({
+      take: 50,
+      orderBy: { createdAt: 'desc' },
+      include: { admin: { select: { namaLengkap: true, email: true } } },
+    });
 
+    const formatted = dbLogs.map(formatLog);
     return res.status(200).json({
       success: true,
       message: 'Berhasil mengambil data log aktivitas',
-      data: mockLogs,
+      data: formatted,
     });
   } catch (error) {
+    console.error('Error logs:', error);
     return res.status(500).json({
       success: false,
       message: 'Gagal mengambil riwayat audit log.',
@@ -575,36 +205,30 @@ const getLogs = async (req, res) => {
   }
 };
 
-// 3. GET /api/admin/users & POST /api/admin/users
+// ========================================================
+// 3. ADMIN USERS (GET /api/admin/users & POST /api/admin/users)
+// ========================================================
 const getAdminUsers = async (req, res) => {
   try {
-    try {
-      const users = await prisma.user.findMany({
-        include: { role: true },
-        orderBy: { createdAt: 'desc' },
-      });
-      if (users.length > 0) {
-        const formatted = users.map((u) => ({
-          id: u.id,
-          namaLengkap: u.namaLengkap,
-          email: u.email,
-          role: u.role?.namaRole || 'Admin',
-          createdAt: u.createdAt,
-        }));
-        return res.status(200).json({
-          success: true,
-          data: formatted,
-        });
-      }
-    } catch {
-      // Fallback
-    }
+    const users = await prisma.user.findMany({
+      include: { role: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const formatted = users.map((u) => ({
+      id: u.id,
+      namaLengkap: u.namaLengkap,
+      email: u.email,
+      role: u.role?.namaRole || 'Admin',
+      createdAt: u.createdAt,
+    }));
 
     return res.status(200).json({
       success: true,
-      data: mockUsers,
+      data: formatted,
     });
   } catch (error) {
+    console.error('Error getAdminUsers:', error);
     return res.status(500).json({
       success: false,
       message: 'Gagal mengambil daftar admin.',
@@ -638,63 +262,60 @@ const createAdminUser = async (req, res) => {
       });
     }
 
-    // Cek apakah email sudah ada di mock
-    const existingMock = mockUsers.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (existingMock) {
+    const existingUser = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+    if (existingUser) {
       return res.status(400).json({
         success: false,
         message: 'Email sudah terdaftar. Gunakan alamat email lain.',
       });
     }
 
-    let newUser = null;
-
-    try {
-      const roleAdmin = await prisma.role.findFirst({ where: { namaRole: 'Admin' } });
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const dbUser = await prisma.user.create({
+    let roleAdmin = await prisma.role.findFirst({ where: { namaRole: 'Admin' } });
+    if (!roleAdmin) {
+      roleAdmin = await prisma.role.create({
         data: {
-          namaLengkap: namaLengkap.trim(),
-          email: email.trim().toLowerCase(),
-          password: hashedPassword,
-          roleId: roleAdmin ? roleAdmin.id : 'admin-role-id',
+          namaRole: 'Admin',
+          deskripsi: 'Pengelola penuh sistem Halal Channel',
         },
       });
-
-      newUser = {
-        id: dbUser.id,
-        namaLengkap: dbUser.namaLengkap,
-        email: dbUser.email,
-        role: 'Admin',
-        createdAt: dbUser.createdAt,
-      };
-    } catch {
-      // Fallback in-memory
-      newUser = {
-        id: `usr-${Date.now()}`,
-        namaLengkap: namaLengkap.trim(),
-        email: email.trim().toLowerCase(),
-        role: 'Admin',
-        createdAt: new Date().toISOString(),
-      };
     }
 
-    mockUsers.unshift(newUser);
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const dbUser = await prisma.user.create({
+      data: {
+        namaLengkap: namaLengkap.trim(),
+        email: email.trim().toLowerCase(),
+        password: hashedPassword,
+        roleId: roleAdmin.id,
+      },
+      include: { role: true },
+    });
 
-    await recordAuditLog(
-      req.user,
-      'CREATE',
-      'USER',
-      `Menambahkan akun admin baru: ${newUser.namaLengkap} (${newUser.email})`
-    );
+    const activeAdminId = await getDefaultAdminId(req);
+    if (activeAdminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId: activeAdminId,
+          aksi: 'Create',
+          modulTarget: 'USER',
+          keterangan: `Mendaftarkan akun administrator baru: ${email.trim()}`,
+        },
+      }).catch(() => {});
+    }
 
     return res.status(201).json({
       success: true,
       message: 'Akun Admin baru berhasil dibuat.',
-      data: newUser,
+      data: {
+        id: dbUser.id,
+        namaLengkap: dbUser.namaLengkap,
+        email: dbUser.email,
+        role: dbUser.role?.namaRole || 'Admin',
+        createdAt: dbUser.createdAt,
+      },
     });
   } catch (error) {
+    console.error('Error createAdminUser:', error);
     return res.status(500).json({
       success: false,
       message: 'Terjadi kesalahan saat membuat akun admin.',
@@ -703,30 +324,123 @@ const createAdminUser = async (req, res) => {
 };
 
 // ========================================================
-// CRUD KULINER (Restoran Korea & Kuliner Halal)
+// 4. CRUD KULINER (Restoran Korea & Kuliner Halal)
 // ========================================================
-const getKuliner = (req, res) => {
-  const { search, kategori, status } = req.query;
-  let result = [...mockKuliner];
+const getKuliner = async (req, res) => {
+  try {
+    const { search, kategori, status } = req.query;
+    const where = {};
 
-  if (search) {
-    const q = search.toLowerCase();
-    result = result.filter(
-      (item) => item.namaRestoran.toLowerCase().includes(q) || item.alamat.toLowerCase().includes(q)
-    );
-  }
-  if (kategori && kategori !== 'ALL') {
-    result = result.filter((item) => item.kategoriKuliner === kategori);
-  }
-  if (status && status !== 'ALL') {
-    result = result.filter((item) => item.statusVerifikasi === status);
-  }
+    if (kategori && kategori !== 'ALL') {
+      where.kategoriKuliner = { namaKategori: kategori };
+    }
+    if (status && status !== 'ALL') {
+      where.statusVerifikasi = status;
+    }
+    if (search) {
+      where.OR = [
+        { namaRestoran: { contains: search } },
+        { alamat: { contains: search } },
+        { kecamatan: { contains: search } },
+      ];
+    }
 
-  return res.status(200).json({ success: true, data: result });
+    const list = await prisma.restoran.findMany({
+      where,
+      include: { kategoriKuliner: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json({ success: true, data: list.map(formatRestoran) });
+  } catch (error) {
+    console.error('Error getKuliner:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil data kuliner.' });
+  }
 };
 
 const createKuliner = async (req, res) => {
   try {
+    const {
+      namaRestoran,
+      kategoriKuliner = 'Restoran Korea Halal',
+      statusSertifikasi = 'Terverifikasi BPJPH',
+      nomorSertifikatHalal,
+      alamat,
+      kecamatan,
+      latitude,
+      longitude,
+      kisaranHarga = '$$',
+      jamOperasional = '10:00 - 22:00 WIB',
+      statusVerifikasi = 'VERIFIED',
+      foto,
+    } = req.body;
+
+    if (!namaRestoran || !namaRestoran.trim()) {
+      return res.status(400).json({ success: false, message: 'Nama tempat makan wajib diisi.' });
+    }
+
+    const adminId = await getDefaultAdminId(req);
+
+    // Pastikan kategori kuliner ada
+    let cat = await prisma.kategoriKuliner.findFirst({ where: { namaKategori: kategoriKuliner } });
+    if (!cat) {
+      cat = await prisma.kategoriKuliner.create({
+        data: {
+          namaKategori: kategoriKuliner,
+          icon: kategoriKuliner.includes('Korea') ? 'Utensils' : 'Store',
+        },
+      });
+    }
+
+    let statusCert = 'Terverifikasi_BPJPH';
+    if (statusSertifikasi === 'Self Declare') statusCert = 'Self_Declare';
+    if (statusSertifikasi === 'Proses') statusCert = 'Proses';
+
+    const lat = latitude ? parseFloat(latitude) : null;
+    const lng = longitude ? parseFloat(longitude) : null;
+
+    const created = await prisma.restoran.create({
+      data: {
+        adminId,
+        kategoriKulinerId: cat.id,
+        namaRestoran: namaRestoran.trim(),
+        alamat: alamat || '',
+        kecamatan: kecamatan || 'Beji',
+        latitude: lat,
+        longitude: lng,
+        nomorSertifikatHalal: nomorSertifikatHalal || '',
+        statusSertifikasi: statusCert,
+        statusVerifikasi: statusVerifikasi || 'VERIFIED',
+        jamOperasional: jamOperasional || '10:00 - 22:00 WIB',
+        kisaranHarga: kisaranHarga || '$$',
+        fotoUtama: foto || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
+      },
+      include: { kategoriKuliner: true },
+    });
+
+    await prisma.logAktivitasAdmin.create({
+      data: {
+        adminId,
+        aksi: 'Create',
+        modulTarget: 'KULINER',
+        keterangan: `Menambahkan restoran baru '${namaRestoran.trim()}'`,
+      },
+    }).catch(() => {});
+
+    return res.status(201).json({
+      success: true,
+      message: 'Data tempat makan berhasil ditambahkan.',
+      data: formatRestoran(created),
+    });
+  } catch (error) {
+    console.error('Error createKuliner:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menambahkan data kuliner ke database.' });
+  }
+};
+
+const updateKuliner = async (req, res) => {
+  try {
+    const { id } = req.params;
     const {
       namaRestoran,
       kategoriKuliner,
@@ -738,55 +452,67 @@ const createKuliner = async (req, res) => {
       longitude,
       kisaranHarga,
       jamOperasional,
-      statusVerifikasi = 'DRAFT',
+      statusVerifikasi,
       foto,
     } = req.body;
 
-    if (!namaRestoran) {
-      return res.status(400).json({ success: false, message: 'Nama tempat makan wajib diisi.' });
+    const existing = await prisma.restoran.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data tempat makan tidak ditemukan.' });
     }
 
-    const newItem = {
-      id: `k-${Date.now()}`,
-      namaRestoran,
-      kategoriKuliner: kategoriKuliner || 'Restoran Korea Halal',
-      statusSertifikasi: statusSertifikasi || 'Proses',
-      nomorSertifikatHalal: nomorSertifikatHalal || '-',
-      alamat: alamat || 'Depok',
-      kecamatan: kecamatan || 'Beji',
-      latitude: parseFloat(latitude) || -6.3688,
-      longitude: parseFloat(longitude) || 106.8332,
-      kisaranHarga: kisaranHarga || '$$',
-      jamOperasional: jamOperasional || '10:00 - 21:00 WIB',
-      statusVerifikasi,
-      foto: foto || '',
-      createdAt: new Date().toISOString(),
-    };
+    const updateData = {};
+    if (namaRestoran) updateData.namaRestoran = namaRestoran.trim();
+    if (alamat !== undefined) updateData.alamat = alamat;
+    if (kecamatan !== undefined) updateData.kecamatan = kecamatan;
+    if (latitude !== undefined) updateData.latitude = latitude ? parseFloat(latitude) : null;
+    if (longitude !== undefined) updateData.longitude = longitude ? parseFloat(longitude) : null;
+    if (nomorSertifikatHalal !== undefined) updateData.nomorSertifikatHalal = nomorSertifikatHalal;
+    if (kisaranHarga !== undefined) updateData.kisaranHarga = kisaranHarga;
+    if (jamOperasional !== undefined) updateData.jamOperasional = jamOperasional;
+    if (statusVerifikasi !== undefined) updateData.statusVerifikasi = statusVerifikasi;
+    if (foto) updateData.fotoUtama = foto;
 
-    mockKuliner.unshift(newItem);
-    await recordAuditLog(req.user, 'CREATE', 'KULINER', `Menambahkan kuliner: ${namaRestoran}`);
-
-    return res.status(201).json({ success: true, message: 'Data kuliner berhasil disimpan.', data: newItem });
-  } catch (error) {
-    console.error('createKuliner error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menyimpan data kuliner.' });
-  }
-};
-
-const updateKuliner = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const index = mockKuliner.findIndex((k) => k.id === id);
-    if (index === -1) {
-      return res.status(404).json({ success: false, message: 'Data kuliner tidak ditemukan.' });
+    if (statusSertifikasi) {
+      let statusCert = 'Terverifikasi_BPJPH';
+      if (statusSertifikasi === 'Self Declare') statusCert = 'Self_Declare';
+      if (statusSertifikasi === 'Proses') statusCert = 'Proses';
+      updateData.statusSertifikasi = statusCert;
     }
 
-    mockKuliner[index] = { ...mockKuliner[index], ...req.body };
-    await recordAuditLog(req.user, 'UPDATE', 'KULINER', `Memperbarui data kuliner: ${mockKuliner[index].namaRestoran}`);
+    if (kategoriKuliner) {
+      let cat = await prisma.kategoriKuliner.findFirst({ where: { namaKategori: kategoriKuliner } });
+      if (!cat) {
+        cat = await prisma.kategoriKuliner.create({ data: { namaKategori: kategoriKuliner } });
+      }
+      updateData.kategoriKulinerId = cat.id;
+    }
 
-    return res.status(200).json({ success: true, message: 'Data berhasil diperbarui.', data: mockKuliner[index] });
+    const updated = await prisma.restoran.update({
+      where: { id },
+      data: updateData,
+      include: { kategoriKuliner: true },
+    });
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'KULINER',
+          keterangan: `Memperbarui data tempat makan '${updated.namaRestoran}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Data tempat makan berhasil diperbarui.',
+      data: formatRestoran(updated),
+    });
   } catch (error) {
-    console.error('updateKuliner error:', error);
+    console.error('Error updateKuliner:', error);
     return res.status(500).json({ success: false, message: 'Gagal memperbarui data kuliner.' });
   }
 };
@@ -794,18 +520,29 @@ const updateKuliner = async (req, res) => {
 const deleteKuliner = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = mockKuliner.find((k) => k.id === id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: 'Data kuliner tidak ditemukan.' });
+    const existing = await prisma.restoran.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data tempat makan tidak ditemukan.' });
     }
 
-    mockKuliner = mockKuliner.filter((k) => k.id !== id);
-    await recordAuditLog(req.user, 'DELETE', 'KULINER', `Menghapus tempat makan: ${item.namaRestoran}`);
+    await prisma.restoran.delete({ where: { id } });
 
-    return res.status(200).json({ success: true, message: 'Data berhasil dihapus.' });
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Delete',
+          modulTarget: 'KULINER',
+          keterangan: `Menghapus tempat makan '${existing.namaRestoran}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ success: true, message: 'Data tempat makan berhasil dihapus.' });
   } catch (error) {
-    console.error('deleteKuliner error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menghapus data kuliner.' });
+    console.error('Error deleteKuliner:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menghapus data tempat makan.' });
   }
 };
 
@@ -813,149 +550,435 @@ const updateKulinerStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
-    const item = mockKuliner.find((k) => k.id === id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: 'Data tidak ditemukan.' });
+
+    const existing = await prisma.restoran.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data tempat makan tidak ditemukan.' });
     }
 
-    item.statusVerifikasi = status;
-    await recordAuditLog(req.user, 'VERIFY', 'KULINER', `Mengubah status verifikasi '${item.namaRestoran}' menjadi ${status}`);
+    const updated = await prisma.restoran.update({
+      where: { id },
+      data: { statusVerifikasi: status },
+      include: { kategoriKuliner: true },
+    });
 
-    return res.status(200).json({ success: true, message: 'Status verifikasi berhasil diubah.', data: item });
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'KULINER',
+          keterangan: `Mengubah status verifikasi '${updated.namaRestoran}' menjadi ${status}`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Status verifikasi berhasil diubah menjadi ${status}`,
+      data: formatRestoran(updated),
+    });
   } catch (error) {
-    console.error('updateKulinerStatus error:', error);
+    console.error('Error updateKulinerStatus:', error);
     return res.status(500).json({ success: false, message: 'Gagal memperbarui status verifikasi.' });
   }
 };
 
 // ========================================================
-// CRUD EDUKASI (Artikel Sains Pangan & Syariat)
+// 5. CRUD EDUKASI (Artikel Sains Pangan & Syariat)
 // ========================================================
-const getEdukasi = (req, res) => {
-  return res.status(200).json({ success: true, data: mockArtikel });
+const getEdukasi = async (req, res) => {
+  try {
+    const { kategori } = req.query;
+    const where = {};
+    if (kategori && kategori !== 'ALL') {
+      where.kategoriEdukasi = { namaKategori: kategori };
+    }
+
+    const list = await prisma.edukasi.findMany({
+      where,
+      include: { kategoriEdukasi: true, admin: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json({ success: true, data: list.map(formatEdukasi) });
+  } catch (error) {
+    console.error('Error getEdukasi:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil data artikel edukasi.' });
+  }
 };
 
 const createEdukasi = async (req, res) => {
   try {
-    const { judul, kategori, penulis, ringkasan, isiKonten, statusPublikasi, foto, waktuBaca } = req.body;
-    if (!judul) {
+    const {
+      judul,
+      kategori = 'Sains Pangan',
+      penulis,
+      ringkasan,
+      isiKonten,
+      statusPublikasi = 'PUBLISHED',
+      foto,
+    } = req.body;
+
+    if (!judul || !judul.trim()) {
       return res.status(400).json({ success: false, message: 'Judul artikel wajib diisi.' });
     }
 
-    const newArticle = {
-      id: `a-${Date.now()}`,
-      judul,
-      slug: judul.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      kategori: kategori || 'Sains Pangan',
-      penulis: penulis || req.user?.namaLengkap || 'Admin Halal Channel',
-      ringkasan: ringkasan || '',
-      isiKonten: isiKonten || '',
-      statusPublikasi: statusPublikasi || 'DRAFT',
-      foto: foto || '',
-      waktuBaca: waktuBaca || '5 menit',
-      createdAt: new Date().toISOString(),
-    };
+    const adminId = await getDefaultAdminId(req);
 
-    mockArtikel.unshift(newArticle);
-    await recordAuditLog(req.user, 'CREATE', 'ARTIKEL_EDUKASI', `Membuat artikel edukasi: ${judul}`);
+    let cat = await prisma.kategoriEdukasi.findFirst({ where: { namaKategori: kategori } });
+    if (!cat) {
+      cat = await prisma.kategoriEdukasi.create({
+        data: {
+          namaKategori: kategori,
+          slug: generateSlug(kategori),
+        },
+      });
+    }
 
-    return res.status(201).json({ success: true, message: 'Artikel edukasi berhasil dibuat.', data: newArticle });
+    const slug = generateSlug(judul);
+    const pubStatus = statusPublikasi === 'PUBLISHED' || statusPublikasi === 'Published' ? 'Published' : 'Draft';
+
+    const created = await prisma.edukasi.create({
+      data: {
+        adminId,
+        kategoriEdukasiId: cat.id,
+        judul: judul.trim(),
+        slug,
+        penulis: penulis || 'Tim Halal Channel',
+        ringkasan: ringkasan || (isiKonten ? isiKonten.slice(0, 180) + '...' : ''),
+        isiKonten: isiKonten || '',
+        statusPublikasi: pubStatus,
+        foto: foto || 'https://images.unsplash.com/photo-1532094349884-543559c3661a?w=800&q=80',
+      },
+      include: { kategoriEdukasi: true },
+    });
+
+    await prisma.logAktivitasAdmin.create({
+      data: {
+        adminId,
+        aksi: 'Create',
+        modulTarget: 'ARTIKEL_EDUKASI',
+        keterangan: `Mempublikasikan artikel baru '${judul.trim()}'`,
+      },
+    }).catch(() => {});
+
+    return res.status(201).json({
+      success: true,
+      message: 'Artikel edukasi berhasil diterbitkan.',
+      data: formatEdukasi(created),
+    });
   } catch (error) {
-    console.error('createEdukasi error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal membuat artikel edukasi.' });
+    console.error('Error createEdukasi:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menerbitkan artikel edukasi.' });
   }
 };
 
 const updateEdukasi = async (req, res) => {
   try {
     const { id } = req.params;
-    const index = mockArtikel.findIndex((a) => a.id === id);
-    if (index === -1) {
+    const { judul, kategori, penulis, ringkasan, isiKonten, statusPublikasi, foto } = req.body;
+
+    const existing = await prisma.edukasi.findUnique({ where: { id } });
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Artikel tidak ditemukan.' });
     }
 
-    mockArtikel[index] = { ...mockArtikel[index], ...req.body };
-    await recordAuditLog(req.user, 'UPDATE', 'ARTIKEL_EDUKASI', `Memperbarui artikel: ${mockArtikel[index].judul}`);
+    const updateData = {};
+    if (judul) updateData.judul = judul.trim();
+    if (penulis !== undefined) updateData.penulis = penulis;
+    if (ringkasan !== undefined) updateData.ringkasan = ringkasan;
+    if (isiKonten !== undefined) updateData.isiKonten = isiKonten;
+    if (foto) updateData.foto = foto;
+    if (statusPublikasi) {
+      updateData.statusPublikasi = statusPublikasi === 'PUBLISHED' || statusPublikasi === 'Published' ? 'Published' : 'Draft';
+    }
 
-    return res.status(200).json({ success: true, message: 'Artikel berhasil diperbarui.', data: mockArtikel[index] });
+    if (kategori) {
+      let cat = await prisma.kategoriEdukasi.findFirst({ where: { namaKategori: kategori } });
+      if (!cat) {
+        cat = await prisma.kategoriEdukasi.create({
+          data: { namaKategori: kategori, slug: generateSlug(kategori) },
+        });
+      }
+      updateData.kategoriEdukasiId = cat.id;
+    }
+
+    const updated = await prisma.edukasi.update({
+      where: { id },
+      data: updateData,
+      include: { kategoriEdukasi: true },
+    });
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'ARTIKEL_EDUKASI',
+          keterangan: `Memperbarui artikel edukasi '${updated.judul}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Artikel edukasi berhasil diperbarui.',
+      data: formatEdukasi(updated),
+    });
   } catch (error) {
-    console.error('updateEdukasi error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memperbarui artikel.' });
+    console.error('Error updateEdukasi:', error);
+    return res.status(500).json({ success: false, message: 'Gagal memperbarui artikel edukasi.' });
   }
 };
 
 const deleteEdukasi = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = mockArtikel.find((a) => a.id === id);
-    if (!item) {
+    const existing = await prisma.edukasi.findUnique({ where: { id } });
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Artikel tidak ditemukan.' });
     }
 
-    mockArtikel = mockArtikel.filter((a) => a.id !== id);
-    await recordAuditLog(req.user, 'DELETE', 'ARTIKEL_EDUKASI', `Menghapus artikel: ${item.judul}`);
+    await prisma.edukasi.delete({ where: { id } });
 
-    return res.status(200).json({ success: true, message: 'Artikel berhasil dihapus.' });
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Delete',
+          modulTarget: 'ARTIKEL_EDUKASI',
+          keterangan: `Menghapus artikel edukasi '${existing.judul}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ success: true, message: 'Artikel edukasi berhasil dihapus.' });
   } catch (error) {
-    console.error('deleteEdukasi error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menghapus artikel.' });
+    console.error('Error deleteEdukasi:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menghapus artikel edukasi.' });
   }
 };
 
 // ========================================================
-// CRUD RESEP
+// 6. CRUD RESEP HALAL
 // ========================================================
-const getResep = (req, res) => {
-  return res.status(200).json({ success: true, data: mockResep });
+const getResep = async (req, res) => {
+  try {
+    const { kategori } = req.query;
+    const where = {};
+    if (kategori && kategori !== 'ALL') {
+      where.kategoriResep = kategori;
+    }
+
+    const list = await prisma.resep.findMany({
+      where,
+      include: { bahanResep: true, langkahResep: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json({ success: true, data: list.map(formatResep) });
+  } catch (error) {
+    console.error('Error getResep:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil data resep.' });
+  }
 };
 
 const createResep = async (req, res) => {
   try {
-    const { judulResep, kategoriResep, porsi, waktuMasakMenit, tingkatKesulitan, deskripsi, bahanBahan, instruksi, statusPublikasi, foto } = req.body;
-    if (!judulResep) {
-      return res.status(400).json({ success: false, message: 'Nama resep wajib diisi.' });
+    const {
+      judulResep,
+      kategoriResep = 'Olahan Sehat',
+      porsi = 4,
+      waktuMasakMenit = 30,
+      tingkatKesulitan = 'Sedang',
+      deskripsi,
+      bahanBahan,
+      instruksi,
+      statusPublikasi = 'PUBLISHED',
+      foto,
+    } = req.body;
+
+    if (!judulResep || !judulResep.trim()) {
+      return res.status(400).json({ success: false, message: 'Judul resep wajib diisi.' });
     }
 
-    const newResep = {
-      id: `r-${Date.now()}`,
-      judulResep,
-      slug: judulResep.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      kategoriResep: kategoriResep || 'Olahan Sehat',
-      porsi: Number(porsi) || 2,
-      waktuMasakMenit: Number(waktuMasakMenit) || 30,
-      tingkatKesulitan: tingkatKesulitan || 'Mudah',
-      deskripsi: deskripsi || '',
-      bahanBahan: bahanBahan || '',
-      instruksi: instruksi || '',
-      statusPublikasi: statusPublikasi || 'DRAFT',
-      foto: foto || '',
-      createdAt: new Date().toISOString(),
-    };
+    const adminId = await getDefaultAdminId(req);
+    const slug = generateSlug(judulResep);
 
-    mockResep.unshift(newResep);
-    await recordAuditLog(req.user, 'CREATE', 'RESEP_HALAL', `Menambahkan resep halal: ${judulResep}`);
+    let diffEnum = 'Sedang';
+    if (tingkatKesulitan === 'Mudah') diffEnum = 'Mudah';
+    if (tingkatKesulitan === 'Sulit') diffEnum = 'Sulit';
 
-    return res.status(201).json({ success: true, message: 'Resep halal berhasil ditambahkan.', data: newResep });
+    const created = await prisma.resep.create({
+      data: {
+        adminId,
+        judulResep: judulResep.trim(),
+        slug,
+        kategoriResep,
+        porsi: parseInt(porsi) || 4,
+        waktuMasakMenit: parseInt(waktuMasakMenit) || 30,
+        tingkatKesulitan: diffEnum,
+        deskripsi: deskripsi || '',
+        statusPublikasi: statusPublikasi || 'PUBLISHED',
+        fotoResep: foto || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
+      },
+    });
+
+    // Masukkan bahan jika disediakan
+    if (bahanBahan && typeof bahanBahan === 'string') {
+      const items = bahanBahan.split('\n').filter((b) => b.trim());
+      if (items.length > 0) {
+        await prisma.bahanResep.createMany({
+          data: items.map((b) => ({
+            resepId: created.id,
+            namaBahan: b.trim(),
+            takaran: '',
+            catatanHalal: 'Halal',
+          })),
+        });
+      }
+    }
+
+    // Masukkan instruksi jika disediakan
+    if (instruksi && typeof instruksi === 'string') {
+      const steps = instruksi.split('\n').filter((s) => s.trim());
+      if (steps.length > 0) {
+        await prisma.langkahResep.createMany({
+          data: steps.map((s, idx) => ({
+            resepId: created.id,
+            nomorUrutan: idx + 1,
+            instruksi: s.replace(/^\d+[\.\)]\s*/, '').trim(),
+          })),
+        });
+      }
+    }
+
+    await prisma.logAktivitasAdmin.create({
+      data: {
+        adminId,
+        aksi: 'Create',
+        modulTarget: 'RESEP_HALAL',
+        keterangan: `Menambahkan resep baru '${judulResep.trim()}'`,
+      },
+    }).catch(() => {});
+
+    const fullResep = await prisma.resep.findUnique({
+      where: { id: created.id },
+      include: { bahanResep: true, langkahResep: true },
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Resep halal berhasil ditambahkan.',
+      data: formatResep(fullResep),
+    });
   } catch (error) {
-    console.error('createResep error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menyimpan resep halal.' });
+    console.error('Error createResep:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menambahkan resep ke database.' });
   }
 };
 
 const updateResep = async (req, res) => {
   try {
     const { id } = req.params;
-    const index = mockResep.findIndex((r) => r.id === id);
-    if (index === -1) {
+    const {
+      judulResep,
+      kategoriResep,
+      porsi,
+      waktuMasakMenit,
+      tingkatKesulitan,
+      deskripsi,
+      bahanBahan,
+      instruksi,
+      statusPublikasi,
+      foto,
+    } = req.body;
+
+    const existing = await prisma.resep.findUnique({ where: { id } });
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Resep tidak ditemukan.' });
     }
 
-    mockResep[index] = { ...mockResep[index], ...req.body };
-    await recordAuditLog(req.user, 'UPDATE', 'RESEP_HALAL', `Memperbarui resep: ${mockResep[index].judulResep}`);
+    const updateData = {};
+    if (judulResep) updateData.judulResep = judulResep.trim();
+    if (kategoriResep) updateData.kategoriResep = kategoriResep;
+    if (porsi !== undefined) updateData.porsi = parseInt(porsi) || 4;
+    if (waktuMasakMenit !== undefined) updateData.waktuMasakMenit = parseInt(waktuMasakMenit) || 30;
+    if (deskripsi !== undefined) updateData.deskripsi = deskripsi;
+    if (statusPublikasi) updateData.statusPublikasi = statusPublikasi;
+    if (foto) updateData.fotoResep = foto;
 
-    return res.status(200).json({ success: true, message: 'Resep berhasil diperbarui.', data: mockResep[index] });
+    if (tingkatKesulitan) {
+      let diffEnum = 'Sedang';
+      if (tingkatKesulitan === 'Mudah') diffEnum = 'Mudah';
+      if (tingkatKesulitan === 'Sulit') diffEnum = 'Sulit';
+      updateData.tingkatKesulitan = diffEnum;
+    }
+
+    await prisma.resep.update({
+      where: { id },
+      data: updateData,
+    });
+
+    // Update bahan jika disediakan
+    if (bahanBahan && typeof bahanBahan === 'string') {
+      await prisma.bahanResep.deleteMany({ where: { resepId: id } });
+      const items = bahanBahan.split('\n').filter((b) => b.trim());
+      if (items.length > 0) {
+        await prisma.bahanResep.createMany({
+          data: items.map((b) => ({
+            resepId: id,
+            namaBahan: b.trim(),
+            takaran: '',
+            catatanHalal: 'Halal',
+          })),
+        });
+      }
+    }
+
+    // Update langkah jika disediakan
+    if (instruksi && typeof instruksi === 'string') {
+      await prisma.langkahResep.deleteMany({ where: { resepId: id } });
+      const steps = instruksi.split('\n').filter((s) => s.trim());
+      if (steps.length > 0) {
+        await prisma.langkahResep.createMany({
+          data: steps.map((s, idx) => ({
+            resepId: id,
+            nomorUrutan: idx + 1,
+            instruksi: s.replace(/^\d+[\.\)]\s*/, '').trim(),
+          })),
+        });
+      }
+    }
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'RESEP_HALAL',
+          keterangan: `Memperbarui resep halal '${existing.judulResep}'`,
+        },
+      }).catch(() => {});
+    }
+
+    const fullResep = await prisma.resep.findUnique({
+      where: { id },
+      include: { bahanResep: true, langkahResep: true },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Resep berhasil diperbarui.',
+      data: formatResep(fullResep),
+    });
   } catch (error) {
-    console.error('updateResep error:', error);
+    console.error('Error updateResep:', error);
     return res.status(500).json({ success: false, message: 'Gagal memperbarui resep.' });
   }
 };
@@ -963,76 +986,212 @@ const updateResep = async (req, res) => {
 const deleteResep = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = mockResep.find((r) => r.id === id);
-    if (!item) {
+    const existing = await prisma.resep.findUnique({ where: { id } });
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Resep tidak ditemukan.' });
     }
 
-    mockResep = mockResep.filter((r) => r.id !== id);
-    await recordAuditLog(req.user, 'DELETE', 'RESEP_HALAL', `Menghapus resep: ${item.judulResep}`);
+    await prisma.resep.delete({ where: { id } });
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Delete',
+          modulTarget: 'RESEP_HALAL',
+          keterangan: `Menghapus resep halal '${existing.judulResep}'`,
+        },
+      }).catch(() => {});
+    }
 
     return res.status(200).json({ success: true, message: 'Resep berhasil dihapus.' });
   } catch (error) {
-    console.error('deleteResep error:', error);
+    console.error('Error deleteResep:', error);
     return res.status(500).json({ success: false, message: 'Gagal menghapus resep.' });
   }
 };
 
 // ========================================================
-// CRUD WISATA HALAL
+// 7. CRUD WISATA HALAL
 // ========================================================
-const getWisata = (req, res) => {
-  return res.status(200).json({ success: true, data: mockWisata });
+const getWisata = async (req, res) => {
+  try {
+    const { kategori } = req.query;
+    const where = {};
+    if (kategori && kategori !== 'ALL') {
+      where.kategoriWisata = kategori;
+    }
+
+    const list = await prisma.wisataHalal.findMany({
+      where,
+      include: { fasilitasHalal: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json({ success: true, data: list.map(formatWisata) });
+  } catch (error) {
+    console.error('Error getWisata:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil data wisata.' });
+  }
 };
 
 const createWisata = async (req, res) => {
   try {
-    const { namaDestinasi, kategoriWisata, lokasi, kecamatan, fasilitas, jamBuka, hargaTiket, deskripsi, statusVerifikasi, foto } = req.body;
-    if (!namaDestinasi) {
+    const {
+      namaDestinasi,
+      kategoriWisata = 'Wisata Alam',
+      lokasi,
+      kecamatan,
+      latitude,
+      longitude,
+      fasilitas,
+      jamBuka = '08:00 - 17:00 WIB',
+      hargaTiket = 'Gratis',
+      deskripsi,
+      statusVerifikasi = 'VERIFIED',
+      foto,
+    } = req.body;
+
+    if (!namaDestinasi || !namaDestinasi.trim()) {
       return res.status(400).json({ success: false, message: 'Nama destinasi wajib diisi.' });
     }
 
-    const newWisata = {
-      id: `w-${Date.now()}`,
-      namaDestinasi,
-      kategoriWisata: kategoriWisata || 'Wisata Alam',
-      lokasi: lokasi || 'Depok',
-      kecamatan: kecamatan || 'Sawangan',
-      latitude: -6.4214,
-      longitude: 106.7645,
-      fasilitas: Array.isArray(fasilitas) ? fasilitas : ['Musholla Bersih', 'Kuliner Halal'],
-      jamBuka: jamBuka || '08:00 - 17:00 WIB',
-      hargaTiket: hargaTiket || 'Gratis',
-      deskripsi: deskripsi || '',
-      statusVerifikasi: statusVerifikasi || 'VERIFIED',
-      foto: foto || '',
-      createdAt: new Date().toISOString(),
-    };
+    const adminId = await getDefaultAdminId(req);
+    const lat = latitude ? parseFloat(latitude) : null;
+    const lng = longitude ? parseFloat(longitude) : null;
 
-    mockWisata.unshift(newWisata);
-    await recordAuditLog(req.user, 'CREATE', 'WISATA', `Menambahkan destinasi wisata: ${namaDestinasi}`);
+    const created = await prisma.wisataHalal.create({
+      data: {
+        adminId,
+        namaDestinasi: namaDestinasi.trim(),
+        kategoriWisata,
+        lokasi: lokasi || '',
+        kecamatan: kecamatan || 'Sawangan',
+        latitude: lat,
+        longitude: lng,
+        deskripsi: deskripsi || '',
+        hargaTiket: hargaTiket || 'Gratis',
+        jamBuka: jamBuka || '08:00 - 17:00 WIB',
+        statusVerifikasi: statusVerifikasi || 'VERIFIED',
+        fotoDestinasi: foto || 'https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?w=800&q=80',
+      },
+    });
 
-    return res.status(201).json({ success: true, message: 'Destinasi wisata berhasil disimpan.', data: newWisata });
+    // Tambah fasilitas
+    if (Array.isArray(fasilitas) && fasilitas.length > 0) {
+      await prisma.fasilitasHalal.createMany({
+        data: fasilitas.map((f) => ({
+          wisataId: created.id,
+          jenisFasilitas: f,
+          keterangan: 'Tersedia',
+        })),
+      });
+    }
+
+    await prisma.logAktivitasAdmin.create({
+      data: {
+        adminId,
+        aksi: 'Create',
+        modulTarget: 'WISATA',
+        keterangan: `Menambahkan objek wisata baru '${namaDestinasi.trim()}'`,
+      },
+    }).catch(() => {});
+
+    const fullWisata = await prisma.wisataHalal.findUnique({
+      where: { id: created.id },
+      include: { fasilitasHalal: true },
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Destinasi wisata berhasil ditambahkan.',
+      data: formatWisata(fullWisata),
+    });
   } catch (error) {
-    console.error('createWisata error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menyimpan destinasi wisata.' });
+    console.error('Error createWisata:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menambahkan destinasi wisata ke database.' });
   }
 };
 
 const updateWisata = async (req, res) => {
   try {
     const { id } = req.params;
-    const index = mockWisata.findIndex((w) => w.id === id);
-    if (index === -1) {
-      return res.status(404).json({ success: false, message: 'Wisata tidak ditemukan.' });
+    const {
+      namaDestinasi,
+      kategoriWisata,
+      lokasi,
+      kecamatan,
+      latitude,
+      longitude,
+      fasilitas,
+      jamBuka,
+      hargaTiket,
+      deskripsi,
+      statusVerifikasi,
+      foto,
+    } = req.body;
+
+    const existing = await prisma.wisataHalal.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Destinasi wisata tidak ditemukan.' });
     }
 
-    mockWisata[index] = { ...mockWisata[index], ...req.body };
-    await recordAuditLog(req.user, 'UPDATE', 'WISATA', `Memperbarui destinasi: ${mockWisata[index].namaDestinasi}`);
+    const updateData = {};
+    if (namaDestinasi) updateData.namaDestinasi = namaDestinasi.trim();
+    if (kategoriWisata) updateData.kategoriWisata = kategoriWisata;
+    if (lokasi !== undefined) updateData.lokasi = lokasi;
+    if (kecamatan !== undefined) updateData.kecamatan = kecamatan;
+    if (latitude !== undefined) updateData.latitude = latitude ? parseFloat(latitude) : null;
+    if (longitude !== undefined) updateData.longitude = longitude ? parseFloat(longitude) : null;
+    if (jamBuka !== undefined) updateData.jamBuka = jamBuka;
+    if (hargaTiket !== undefined) updateData.hargaTiket = hargaTiket;
+    if (deskripsi !== undefined) updateData.deskripsi = deskripsi;
+    if (statusVerifikasi !== undefined) updateData.statusVerifikasi = statusVerifikasi;
+    if (foto) updateData.fotoDestinasi = foto;
 
-    return res.status(200).json({ success: true, message: 'Destinasi berhasil diperbarui.', data: mockWisata[index] });
+    await prisma.wisataHalal.update({
+      where: { id },
+      data: updateData,
+    });
+
+    if (Array.isArray(fasilitas)) {
+      await prisma.fasilitasHalal.deleteMany({ where: { wisataId: id } });
+      if (fasilitas.length > 0) {
+        await prisma.fasilitasHalal.createMany({
+          data: fasilitas.map((f) => ({
+            wisataId: id,
+            jenisFasilitas: f,
+            keterangan: 'Tersedia',
+          })),
+        });
+      }
+    }
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'WISATA',
+          keterangan: `Memperbarui objek wisata '${existing.namaDestinasi}'`,
+        },
+      }).catch(() => {});
+    }
+
+    const fullWisata = await prisma.wisataHalal.findUnique({
+      where: { id },
+      include: { fasilitasHalal: true },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Destinasi wisata berhasil diperbarui.',
+      data: formatWisata(fullWisata),
+    });
   } catch (error) {
-    console.error('updateWisata error:', error);
+    console.error('Error updateWisata:', error);
     return res.status(500).json({ success: false, message: 'Gagal memperbarui destinasi wisata.' });
   }
 };
@@ -1040,90 +1199,182 @@ const updateWisata = async (req, res) => {
 const deleteWisata = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = mockWisata.find((w) => w.id === id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: 'Wisata tidak ditemukan.' });
+    const existing = await prisma.wisataHalal.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Destinasi wisata tidak ditemukan.' });
     }
 
-    mockWisata = mockWisata.filter((w) => w.id !== id);
-    await recordAuditLog(req.user, 'DELETE', 'WISATA', `Menghapus destinasi wisata: ${item.namaDestinasi}`);
+    await prisma.wisataHalal.delete({ where: { id } });
 
-    return res.status(200).json({ success: true, message: 'Destinasi berhasil dihapus.' });
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Delete',
+          modulTarget: 'WISATA',
+          keterangan: `Menghapus objek wisata '${existing.namaDestinasi}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ success: true, message: 'Destinasi wisata berhasil dihapus.' });
   } catch (error) {
-    console.error('deleteWisata error:', error);
+    console.error('Error deleteWisata:', error);
     return res.status(500).json({ success: false, message: 'Gagal menghapus destinasi wisata.' });
   }
 };
 
 // ========================================================
-// CRUD MEDIA (Podcast & Video Shorts)
+// 8. CRUD MEDIA PODCAST & VIDEO SHORTS
 // ========================================================
-const getMedia = (req, res) => {
-  return res.status(200).json({ success: true, data: mockMedia });
+const getMedia = async (req, res) => {
+  try {
+    const { tipe } = req.query;
+    const where = {};
+    if (tipe && tipe !== 'ALL') {
+      where.tipeMedia = tipe;
+    }
+
+    const list = await prisma.media.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.status(200).json({ success: true, data: list.map(formatMedia) });
+  } catch (error) {
+    console.error('Error getMedia:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil data media.' });
+  }
 };
 
 const createMedia = async (req, res) => {
   try {
-    const { judul, tipeMedia, embedUrl, host, narasumber, deskripsi, statusPublikasi } = req.body;
-    if (!judul) {
+    const {
+      judul,
+      tipeMedia = 'AUDIO_PODCAST',
+      embedUrl,
+      host = 'Host Halal Channel',
+      narasumber,
+      deskripsi,
+      statusPublikasi = 'PUBLISHED',
+      foto,
+    } = req.body;
+
+    if (!judul || !judul.trim()) {
       return res.status(400).json({ success: false, message: 'Judul program media wajib diisi.' });
     }
 
-    const newMedia = {
-      id: `m-${Date.now()}`,
-      judul,
-      tipeMedia: tipeMedia || 'AUDIO_PODCAST',
-      embedUrl: embedUrl || '',
-      host: host || 'Host Halal Channel',
-      narasumber: narasumber || 'Pakar Halal',
-      deskripsi: deskripsi || '',
-      statusPublikasi: statusPublikasi || 'PUBLISHED',
-      createdAt: new Date().toISOString(),
-    };
+    const adminId = await getDefaultAdminId(req);
 
-    mockMedia.unshift(newMedia);
-    await recordAuditLog(req.user, 'CREATE', 'MEDIA', `Menambahkan episode media: ${judul}`);
+    const created = await prisma.media.create({
+      data: {
+        adminId,
+        judul: judul.trim(),
+        tipeMedia,
+        embedUrl: embedUrl || '',
+        host: host || 'Host Halal Channel',
+        narasumber: narasumber || '',
+        deskripsi: deskripsi || '',
+        statusPublikasi: statusPublikasi || 'PUBLISHED',
+        foto: foto || 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
+      },
+    });
 
-    return res.status(201).json({ success: true, message: 'Media podcast/shorts berhasil disimpan.', data: newMedia });
+    await prisma.logAktivitasAdmin.create({
+      data: {
+        adminId,
+        aksi: 'Create',
+        modulTarget: 'MEDIA',
+        keterangan: `Menambahkan program media baru '${judul.trim()}'`,
+      },
+    }).catch(() => {});
+
+    return res.status(201).json({
+      success: true,
+      message: 'Episode media berhasil ditambahkan.',
+      data: formatMedia(created),
+    });
   } catch (error) {
-    console.error('createMedia error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menyimpan media.' });
+    console.error('Error createMedia:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menambahkan episode media ke database.' });
   }
 };
 
 const updateMedia = async (req, res) => {
   try {
     const { id } = req.params;
-    const index = mockMedia.findIndex((m) => m.id === id);
-    if (index === -1) {
-      return res.status(404).json({ success: false, message: 'Media tidak ditemukan.' });
+    const { judul, tipeMedia, embedUrl, host, narasumber, deskripsi, statusPublikasi, foto } = req.body;
+
+    const existing = await prisma.media.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Episode media tidak ditemukan.' });
     }
 
-    mockMedia[index] = { ...mockMedia[index], ...req.body };
-    await recordAuditLog(req.user, 'UPDATE', 'MEDIA', `Memperbarui media: ${mockMedia[index].judul}`);
+    const updateData = {};
+    if (judul) updateData.judul = judul.trim();
+    if (tipeMedia) updateData.tipeMedia = tipeMedia;
+    if (embedUrl !== undefined) updateData.embedUrl = embedUrl;
+    if (host !== undefined) updateData.host = host;
+    if (narasumber !== undefined) updateData.narasumber = narasumber;
+    if (deskripsi !== undefined) updateData.deskripsi = deskripsi;
+    if (statusPublikasi) updateData.statusPublikasi = statusPublikasi;
+    if (foto) updateData.foto = foto;
 
-    return res.status(200).json({ success: true, message: 'Media berhasil diperbarui.', data: mockMedia[index] });
+    const updated = await prisma.media.update({
+      where: { id },
+      data: updateData,
+    });
+
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Update',
+          modulTarget: 'MEDIA',
+          keterangan: `Memperbarui episode media '${existing.judul}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Episode media berhasil diperbarui.',
+      data: formatMedia(updated),
+    });
   } catch (error) {
-    console.error('updateMedia error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memperbarui media.' });
+    console.error('Error updateMedia:', error);
+    return res.status(500).json({ success: false, message: 'Gagal memperbarui episode media.' });
   }
 };
 
 const deleteMedia = async (req, res) => {
   try {
     const { id } = req.params;
-    const item = mockMedia.find((m) => m.id === id);
-    if (!item) {
-      return res.status(404).json({ success: false, message: 'Media tidak ditemukan.' });
+    const existing = await prisma.media.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Episode media tidak ditemukan.' });
     }
 
-    mockMedia = mockMedia.filter((m) => m.id !== id);
-    await recordAuditLog(req.user, 'DELETE', 'MEDIA', `Menghapus media: ${item.judul}`);
+    await prisma.media.delete({ where: { id } });
 
-    return res.status(200).json({ success: true, message: 'Media berhasil dihapus.' });
+    const adminId = await getDefaultAdminId(req);
+    if (adminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId,
+          aksi: 'Delete',
+          modulTarget: 'MEDIA',
+          keterangan: `Menghapus episode media '${existing.judul}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ success: true, message: 'Episode media berhasil dihapus.' });
   } catch (error) {
-    console.error('deleteMedia error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menghapus media.' });
+    console.error('Error deleteMedia:', error);
+    return res.status(500).json({ success: false, message: 'Gagal menghapus episode media.' });
   }
 };
 
@@ -1154,4 +1405,3 @@ module.exports = {
   updateMedia,
   deleteMedia,
 };
-

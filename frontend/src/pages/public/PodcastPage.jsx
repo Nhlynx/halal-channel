@@ -1,4 +1,5 @@
-import { Play, Mic2, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Play, Mic2 } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, SkeletonCard, EmptyState } from '../../components/ui/ContentCard';
 import usePublicData from '../../hooks/usePublicData';
@@ -43,8 +44,9 @@ const PodcastPage = () => {
             <EmptyState title="Belum ada episode podcast" desc="Konten podcast akan segera hadir." />
           ) : (
             data.map((ep) => (
-              <div
+              <Link
                 key={ep.id}
+                to={`/podcast/${ep.id}`}
                 className="card bg-slate-800 dark:bg-slate-800/60 shadow-2xl overflow-hidden group cursor-pointer hover:-translate-y-1 transition-all duration-200 border border-slate-700/50"
               >
                 <figure className="relative h-48 overflow-hidden">
@@ -76,7 +78,7 @@ const PodcastPage = () => {
                     <p className="text-xs text-slate-400 line-clamp-2 mt-1">{ep.deskripsi}</p>
                   )}
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </div>

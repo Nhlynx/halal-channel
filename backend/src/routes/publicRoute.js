@@ -10,6 +10,7 @@ const {
   getPublicEdukasi,
   getPublicEdukasiById,
   getPublicMedia,
+  getPublicMediaById,
   searchAll,
 } = require('../controllers/publicController');
 
@@ -36,5 +37,6 @@ router.get('/public/edukasi/:id', getPublicEdukasiById);
 
 // Media Podcast & Video
 router.get('/public/media', getPublicMedia);
+router.get('/public/media/:id', getPublicMediaById);
 
 module.exports = router;

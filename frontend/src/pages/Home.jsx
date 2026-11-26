@@ -532,8 +532,9 @@ const PodcastSection = () => {
                 </div>
               ))
             : data.slice(0, 3).map((ep) => (
-                <div
+                <Link
                   key={ep.id}
+                  to={`/podcast/${ep.id}`}
                   className="card bg-slate-800 dark:bg-slate-800/60 shadow-2xl overflow-hidden group cursor-pointer hover:-translate-y-1 transition-all duration-200 border border-slate-700/50"
                 >
                   <figure className="relative h-44 overflow-hidden">
@@ -555,7 +556,7 @@ const PodcastSection = () => {
                     <h3 className="font-bold text-white text-sm leading-snug line-clamp-2">{ep.judul}</h3>
                     <p className="text-xs text-slate-400 line-clamp-2">{ep.deskripsi}</p>
                   </div>
-                </div>
+                </Link>
               ))}
         </div>
         <div className="text-center mt-8">

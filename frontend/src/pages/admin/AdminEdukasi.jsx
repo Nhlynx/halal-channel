@@ -80,6 +80,7 @@ const AdminEdukasi = () => {
       ringkasan: '',
       isiKonten: '',
       statusPublikasi: 'PUBLISHED',
+      foto: '',
     });
     setFormError('');
     setIsModalOpen(true);
