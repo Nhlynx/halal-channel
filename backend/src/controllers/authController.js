@@ -17,7 +17,7 @@ if (!email || !password) {
 
 // 2. Cari User di Database beserta Relasi Role (Prisma ORM) 
 const user = await prisma.user.findUnique({ 
- where: { email: email.trim() }, 
+ where: { email: email.trim().toLowerCase() }, 
  include: { 
   role: true, 
  }, 

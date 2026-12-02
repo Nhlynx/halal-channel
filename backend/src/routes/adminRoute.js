@@ -6,6 +6,7 @@ const {
   getLogs,
   getAdminUsers,
   createAdminUser,
+  deleteAdminUser,
   getKuliner,
   createKuliner,
   updateKuliner,
@@ -37,9 +38,10 @@ router.use(checkRole(['Admin']));
 router.get('/dashboard/stats', getDashboardStats);
 router.get('/logs', getLogs);
 
-// Manajemen Admin
+// Manajemen Admin & Pengguna
 router.get('/users', getAdminUsers);
 router.post('/users', createAdminUser);
+router.delete('/users/:id', deleteAdminUser);
 
 // CRUD Kuliner & Resto Korea Halal
 router.get('/kuliner', getKuliner);

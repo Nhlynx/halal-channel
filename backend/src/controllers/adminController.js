@@ -238,7 +238,7 @@ const getAdminUsers = async (req, res) => {
 
 const createAdminUser = async (req, res) => {
   try {
-    const { namaLengkap, email, password } = req.body;
+    const { namaLengkap, email, password, role = 'Admin' } = req.body;
 
     if (!namaLengkap || namaLengkap.trim().length < 3) {
       return res.status(400).json({
@@ -262,6 +262,15 @@ const createAdminUser = async (req, res) => {
       });
     }
 
+    const normalizedRole = String(role || 'Admin').trim().toLowerCase();
+    if (normalizedRole !== 'admin' && normalizedRole !== 'user') {
+      return res.status(400).json({
+        success: false,
+        message: 'Peran (Role) tidak valid. Pilih Admin atau User.',
+      });
+    }
+    const targetRoleName = normalizedRole === 'admin' ? 'Admin' : 'User';
+
     const existingUser = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
     if (existingUser) {
       return res.status(400).json({
@@ -270,12 +279,15 @@ const createAdminUser = async (req, res) => {
       });
     }
 
-    let roleAdmin = await prisma.role.findFirst({ where: { namaRole: 'Admin' } });
-    if (!roleAdmin) {
-      roleAdmin = await prisma.role.create({
+    let targetRole = await prisma.role.findFirst({ where: { namaRole: targetRoleName } });
+    if (!targetRole) {
+      targetRole = await prisma.role.create({
         data: {
-          namaRole: 'Admin',
-          deskripsi: 'Pengelola penuh sistem Halal Channel',
+          namaRole: targetRoleName,
+          deskripsi:
+            targetRoleName === 'Admin'
+              ? 'Pengelola penuh sistem Halal Channel'
+              : 'Pengguna terdaftar portal publik Halal Channel',
         },
       });
     }
@@ -286,7 +298,7 @@ const createAdminUser = async (req, res) => {
         namaLengkap: namaLengkap.trim(),
         email: email.trim().toLowerCase(),
         password: hashedPassword,
-        roleId: roleAdmin.id,
+        roleId: targetRole.id,
       },
       include: { role: true },
     });
@@ -298,19 +310,19 @@ const createAdminUser = async (req, res) => {
           adminId: activeAdminId,
           aksi: 'Create',
           modulTarget: 'USER',
-          keterangan: `Mendaftarkan akun administrator baru: ${email.trim()}`,
+          keterangan: `Mendaftarkan akun ${targetRoleName} baru: ${email.trim().toLowerCase()}`,
         },
       }).catch(() => {});
     }
 
     return res.status(201).json({
       success: true,
-      message: 'Akun Admin baru berhasil dibuat.',
+      message: `Akun ${targetRoleName} baru berhasil dibuat.`,
       data: {
         id: dbUser.id,
         namaLengkap: dbUser.namaLengkap,
         email: dbUser.email,
-        role: dbUser.role?.namaRole || 'Admin',
+        role: dbUser.role?.namaRole || targetRoleName,
         createdAt: dbUser.createdAt,
       },
     });
@@ -318,7 +330,69 @@ const createAdminUser = async (req, res) => {
     console.error('Error createAdminUser:', error);
     return res.status(500).json({
       success: false,
-      message: 'Terjadi kesalahan saat membuat akun admin.',
+      message: 'Terjadi kesalahan saat membuat akun pengguna.',
+    });
+  }
+};
+
+const deleteAdminUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      include: { role: true },
+    });
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.',
+      });
+    }
+
+    if (req.user?.id === id) {
+      return res.status(400).json({
+        success: false,
+        message: 'Tidak dapat menghapus akun Anda sendiri yang sedang aktif.',
+      });
+    }
+
+    const activeAdminId = await getDefaultAdminId(req);
+    const fallbackAdminId = activeAdminId && activeAdminId !== id ? activeAdminId : null;
+
+    await prisma.$transaction(async (tx) => {
+      if (fallbackAdminId) {
+        await tx.edukasi.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+        await tx.resep.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+        await tx.restoran.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+        await tx.wisataHalal.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+        await tx.pengaturanKonten.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+        await tx.media.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
+      }
+      await tx.logAktivitasAdmin.deleteMany({ where: { adminId: id } });
+      await tx.user.delete({ where: { id } });
+    });
+
+    if (fallbackAdminId) {
+      await prisma.logAktivitasAdmin.create({
+        data: {
+          adminId: fallbackAdminId,
+          aksi: 'Delete',
+          modulTarget: 'USER',
+          keterangan: `Menghapus akun ${existing.role?.namaRole || 'Pengguna'} '${existing.email}'`,
+        },
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Pengguna berhasil dihapus dari database.',
+    });
+  } catch (error) {
+    console.error('Error deleteAdminUser:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal menghapus pengguna dari database.',
     });
   }
 };
@@ -1383,6 +1457,7 @@ module.exports = {
   getLogs,
   getAdminUsers,
   createAdminUser,
+  deleteAdminUser,
   getKuliner,
   createKuliner,
   updateKuliner,

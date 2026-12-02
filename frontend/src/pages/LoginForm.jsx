@@ -164,56 +164,7 @@ const LoginForm = ({ isModal = false, onClose }) => {
           )}
 
           {/* ========================================================
-              BLOK 2: Opsi Autentikasi Sosial (OAuth) dengan daisyUI Button
-          ======================================================== */}
-          <div className="space-y-3.5 mb-6">
-            {/* Tombol Continue with Google */}
-            <button
-              type="button"
-              className="btn btn-block bg-white dark:bg-[#1a2d27] hover:bg-slate-50 dark:hover:bg-[#20362f] border border-slate-300 dark:border-[#28443b] text-slate-700 dark:text-slate-200 text-sm sm:text-base font-bold h-auto py-3.5 rounded-2xl shadow-xs transition duration-150 flex items-center justify-center gap-3.5"
-              onClick={() => alert('Autentikasi Google OAuth akan diintegrasikan pada Sprint berikutnya.')}
-            >
-              <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.15z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.25 21.37 7.31 24 12 24z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.97 0 12s.46 3.84 1.26 5.42l4.02-3.15z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.63 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                />
-              </svg>
-              <span>Continue with Google</span>
-            </button>
-
-            {/* Tombol Continue with Facebook */}
-            <button
-              type="button"
-              className="btn btn-block bg-[#1877F2] hover:bg-[#166fe5] border-none text-white text-sm sm:text-base font-bold h-auto py-3.5 rounded-2xl shadow-xs transition duration-150 flex items-center justify-center gap-3.5"
-              onClick={() => alert('Autentikasi Facebook OAuth akan diintegrasikan pada Sprint berikutnya.')}
-            >
-              <svg className="w-5 h-5 fill-current flex-shrink-0" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg>
-              <span>Continue with Facebook</span>
-            </button>
-          </div>
-
-          {/* daisyUI Divider */}
-          <div className="divider text-xs sm:text-sm uppercase tracking-wider text-[#a08145] dark:text-[#dec684] font-bold my-4 before:bg-[#e8dfcf] after:bg-[#e8dfcf] dark:before:bg-[#223831] dark:after:bg-[#223831]">
-            atau masuk dengan email
-          </div>
-
-          {/* ========================================================
-              BLOK 3: Formulir Kredensial Utama (daisyUI Input & Form-Control)
+              BLOK 2: Formulir Kredensial Utama (daisyUI Input & Form-Control)
           ======================================================== */}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* Input Email Address */}

@@ -26,9 +26,10 @@ const ProtectedAdminRoute = ({ children }) => {
   }
 
   // Verifikasi peran (Role-Based Access Control)
+  // Role User hanya dapat mengakses Halaman Utama, bukan Dashboard Admin
   const roleName = user?.role?.namaRole || user?.roleName || '';
   if (roleName.toLowerCase() !== 'admin') {
-    return <Navigate to="/login" state={{ error: 'Akses ditolak. Halaman khusus Administrator.' }} replace />;
+    return <Navigate to="/" replace />;
   }
 
   return children;
