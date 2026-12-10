@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, HalalBadge, KulinerCard } from '../../components/ui/ContentCard';
+import DirectoryMap from '../../components/ui/DirectoryMap';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -143,6 +144,21 @@ const KulinerDetailPage = () => {
                 </Link>
               </div>
             </div>
+          </div>
+
+          {/* Peta Lokasi Interaktif (Leaflet) */}
+          <div className="mt-6 card bg-white dark:bg-[#14231e] shadow-sm border border-slate-200 dark:border-emerald-900/40 p-6 rounded-2xl space-y-3">
+            <h2 className="text-lg font-black text-slate-900 dark:text-white">
+              Peta Lokasi Interaktif
+            </h2>
+            <DirectoryMap
+              latitude={item.latitude}
+              longitude={item.longitude}
+              title={item.namaRestoran}
+              subtitle={item.alamat}
+              badge={item.statusSertifikasi}
+              height="h-72"
+            />
           </div>
 
           {/* Catatan Kepatuhan */}

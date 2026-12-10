@@ -16,6 +16,7 @@ import logoFull from '../assets/Logo Halal Channel.png';
 
 /* ── NAV LINKS ────────────────────────────────────────────── */
 const NAV_LINKS = [
+  { label: 'Direktori', to: '/direktori', icon: Compass },
   { label: 'Wisata Halal', to: '/wisata', icon: MapPin },
   { label: 'Kuliner Korea', to: '/kuliner', icon: Utensils },
   { label: 'Resep', to: '/resep', icon: Flame },

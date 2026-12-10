@@ -22,10 +22,14 @@ router.get('/search', searchAll);
 // Wisata Halal
 router.get('/public/wisata', getPublicWisata);
 router.get('/public/wisata/:id', getPublicWisataById);
+router.get('/wisata', getPublicWisata);
+router.get('/wisata/:id', getPublicWisataById);
 
 // Kuliner & Restoran Halal
 router.get('/public/kuliner', getPublicKuliner);
 router.get('/public/kuliner/:id', getPublicKulinerById);
+router.get('/kuliner', getPublicKuliner);
+router.get('/kuliner/:id', getPublicKulinerById);
 
 // Resep Halal
 router.get('/public/resep', getPublicResep);

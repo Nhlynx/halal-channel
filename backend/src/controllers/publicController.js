@@ -87,6 +87,15 @@ const formatWisata = (w) => ({
     Array.isArray(w.fasilitasHalal) && w.fasilitasHalal.length > 0
       ? w.fasilitasHalal.map((f) => f.jenisFasilitas)
       : ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal'],
+  fasilitasDetail:
+    Array.isArray(w.fasilitasHalal) && w.fasilitasHalal.length > 0
+      ? w.fasilitasHalal.map((f) => ({
+          id: f.id,
+          jenisFasilitas: f.jenisFasilitas,
+          jarakMeter: f.jarakMeter,
+          keterangan: f.keterangan || 'Tersedia',
+        }))
+      : [],
   jamBuka: w.jamBuka || '08:00 - 17:00 WIB',
   hargaTiket: w.hargaTiket || 'Gratis',
   deskripsi: w.deskripsi || '',
@@ -113,7 +122,7 @@ const formatMedia = (m) => ({
  * GET /api/public/wisata
  */
 const getPublicWisata = async (req, res) => {
-  const { q } = req.query;
+  const { q, kecamatan, kategoriWisata, page, limit } = req.query;
   try {
     const where = {};
     if (q) {
@@ -124,6 +133,12 @@ const getPublicWisata = async (req, res) => {
         { kategoriWisata: { contains: q } },
       ];
     }
+    if (kecamatan && kecamatan !== 'Semua') {
+      where.kecamatan = kecamatan;
+    }
+    if (kategoriWisata && kategoriWisata !== 'Semua') {
+      where.kategoriWisata = kategoriWisata;
+    }
 
     const list = await prisma.wisataHalal.findMany({
       where,
@@ -131,7 +146,21 @@ const getPublicWisata = async (req, res) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    return res.status(200).json({ success: true, data: list.map(formatWisata) });
+    const formatted = list.map(formatWisata);
+    if (page || limit) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.max(1, parseInt(limit, 10) || 12);
+      const totalItems = formatted.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / limitNum));
+      const start = (pageNum - 1) * limitNum;
+      return res.status(200).json({
+        success: true,
+        pagination: { currentPage: pageNum, totalPages, totalItems, limit: limitNum },
+        data: formatted.slice(start, start + limitNum),
+      });
+    }
+
+    return res.status(200).json({ success: true, data: formatted });
   } catch (error) {
     console.error('Error getPublicWisata:', error);
     return res.status(500).json({ success: false, message: 'Gagal memuat destinasi wisata.' });
@@ -164,7 +193,7 @@ const getPublicWisataById = async (req, res) => {
  * GET /api/public/kuliner
  */
 const getPublicKuliner = async (req, res) => {
-  const { q } = req.query;
+  const { q, kecamatan, kategori, statusSertifikasi, page, limit } = req.query;
   try {
     const where = {};
     if (q) {
@@ -174,6 +203,17 @@ const getPublicKuliner = async (req, res) => {
         { kecamatan: { contains: q } },
       ];
     }
+    if (kecamatan && kecamatan !== 'Semua') {
+      where.kecamatan = kecamatan;
+    }
+    if (kategori && kategori !== 'Semua') {
+      where.kategoriKuliner = { namaKategori: kategori };
+    }
+    if (statusSertifikasi && statusSertifikasi !== 'Semua') {
+      if (statusSertifikasi === 'Terverifikasi BPJPH') where.statusSertifikasi = 'Terverifikasi_BPJPH';
+      else if (statusSertifikasi === 'Self Declare') where.statusSertifikasi = 'Self_Declare';
+      else where.statusSertifikasi = statusSertifikasi;
+    }
 
     const list = await prisma.restoran.findMany({
       where,
@@ -181,7 +221,21 @@ const getPublicKuliner = async (req, res) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    return res.status(200).json({ success: true, data: list.map(formatRestoran) });
+    const formatted = list.map(formatRestoran);
+    if (page || limit) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.max(1, parseInt(limit, 10) || 12);
+      const totalItems = formatted.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / limitNum));
+      const start = (pageNum - 1) * limitNum;
+      return res.status(200).json({
+        success: true,
+        pagination: { currentPage: pageNum, totalPages, totalItems, limit: limitNum },
+        data: formatted.slice(start, start + limitNum),
+      });
+    }
+
+    return res.status(200).json({ success: true, data: formatted });
   } catch (error) {
     console.error('Error getPublicKuliner:', error);
     return res.status(500).json({ success: false, message: 'Gagal memuat katalog kuliner.' });

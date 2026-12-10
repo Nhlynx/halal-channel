@@ -4,8 +4,6 @@ import LoginForm from '../pages/LoginForm';
 
 // Halaman Utama & Publik
 import Home from '../pages/Home';
-import WisataPage from '../pages/public/WisataPage';
-import KulinerPage from '../pages/public/KulinerPage';
 import ResepPage from '../pages/public/ResepPage';
 import ArtikelPage from '../pages/public/ArtikelPage';
 import PodcastPage from '../pages/public/PodcastPage';
@@ -14,6 +12,8 @@ import KulinerDetailPage from '../pages/public/KulinerDetailPage';
 import ResepDetailPage from '../pages/public/ResepDetailPage';
 import ArtikelDetailPage from '../pages/public/ArtikelDetailPage';
 import PodcastDetailPage from '../pages/public/PodcastDetailPage';
+import DirektoriCatalog from '../pages/public/DirektoriCatalog';
+import DirektoriDetail from '../pages/public/DirektoriDetail';
 
 // Admin
 import ProtectedAdminRoute from '../pages/admin/ProtectedAdminRoute';
@@ -51,9 +51,12 @@ const AppRoutes = () => {
         {/* ── Rute Publik ── */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginForm />} />
-        <Route path="/wisata" element={<WisataPage />} />
+        <Route path="/direktori" element={<DirektoriCatalog defaultTab="kuliner" />} />
+        <Route path="/direktori/:tipe/:id" element={<DirektoriDetail />} />
+        <Route path="/direktori/:id" element={<DirektoriDetail />} />
+        <Route path="/wisata" element={<DirektoriCatalog defaultTab="wisata" />} />
         <Route path="/wisata/:id" element={<WisataDetailPage />} />
-        <Route path="/kuliner" element={<KulinerPage />} />
+        <Route path="/kuliner" element={<DirektoriCatalog defaultTab="kuliner" />} />
         <Route path="/kuliner/:id" element={<KulinerDetailPage />} />
         <Route path="/resep" element={<ResepPage />} />
         <Route path="/resep/:id" element={<ResepDetailPage />} />

@@ -16,6 +16,7 @@ import {
   Filter,
 } from 'lucide-react';
 import ImageInput from '../../components/ui/ImageInput';
+import DirectoryMap from '../../components/ui/DirectoryMap';
 
 const AdminWisata = () => {
   useDocumentTitle('Wisata Halal');
@@ -35,6 +36,8 @@ const AdminWisata = () => {
     kategoriWisata: 'Wisata Alam',
     lokasi: '',
     kecamatan: 'Sawangan',
+    latitude: '-6.4214',
+    longitude: '106.7645',
     jamBuka: '08:00 - 17:00 WIB',
     hargaTiket: 'Gratis',
     deskripsi: '',
@@ -90,11 +93,14 @@ const AdminWisata = () => {
       kategoriWisata: 'Wisata Alam',
       lokasi: '',
       kecamatan: 'Sawangan',
+      latitude: '-6.4214',
+      longitude: '106.7645',
       jamBuka: '08:00 - 17:00 WIB',
       hargaTiket: 'Gratis',
       deskripsi: '',
       statusVerifikasi: 'VERIFIED',
       fasilitas: ['Musholla Bersih', 'Tempat Wudhu Terpisah', 'Kuliner Halal'],
+      foto: '',
     });
     setFormError('');
     setIsModalOpen(true);
@@ -107,6 +113,8 @@ const AdminWisata = () => {
       kategoriWisata: item.kategoriWisata || 'Wisata Alam',
       lokasi: item.lokasi || '',
       kecamatan: item.kecamatan || 'Sawangan',
+      latitude: item.latitude ? String(item.latitude) : '-6.4214',
+      longitude: item.longitude ? String(item.longitude) : '106.7645',
       jamBuka: item.jamBuka || '08:00 - 17:00 WIB',
       hargaTiket: item.hargaTiket || 'Gratis',
       deskripsi: item.deskripsi || '',
@@ -514,6 +522,68 @@ const AdminWisata = () => {
                   placeholder="Informasi keindahan alam, kegiatan, dan kemudahan fasilitas..."
                   className="textarea textarea-bordered w-full px-4 py-3 rounded-2xl border-slate-300 dark:border-[#28443b] text-slate-900 dark:text-white bg-white dark:bg-[#1a2d27] focus:border-[#1b6a54]"
                 ></textarea>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-800 dark:text-slate-200 mb-2">
+                  Status Verifikasi
+                </label>
+                <select
+                  value={formData.statusVerifikasi}
+                  onChange={(e) => setFormData({ ...formData, statusVerifikasi: e.target.value })}
+                  className="select select-bordered w-full px-4 py-3 h-auto rounded-2xl border-slate-300 dark:border-[#28443b] text-slate-800 dark:text-slate-200 bg-white dark:bg-[#1a2d27] focus:border-[#1b6a54] font-medium"
+                >
+                  <option value="VERIFIED">VERIFIED (Disetujui Publik)</option>
+                  <option value="IN_REVIEW">IN_REVIEW (Menunggu Audit)</option>
+                  <option value="DRAFT">DRAFT (Arsip Internal)</option>
+                </select>
+              </div>
+
+              {/* Koordinat Peta Geolokasi (Leaflet Pin-Point) */}
+              <div className="space-y-3 p-4 rounded-2xl bg-[#f9f6ef]/60 dark:bg-[#101c18] border border-[#e8dfcf] dark:border-[#223831]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                      Latitude (Garis Lintang)
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={formData.latitude}
+                      onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
+                      placeholder="-6.4214"
+                      className="input input-bordered w-full px-4 py-2.5 h-auto rounded-xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                      Longitude (Garis Bujur)
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={formData.longitude}
+                      onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
+                      placeholder="106.7645"
+                      className="input input-bordered w-full px-4 py-2.5 h-auto rounded-xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-[#dec684]/80">
+                  Klik langsung pada peta di bawah untuk menentukan titik koordinat destinasi wisata:
+                </p>
+                <DirectoryMap
+                  latitude={formData.latitude}
+                  longitude={formData.longitude}
+                  title={formData.namaDestinasi || 'Titik Lokasi Wisata'}
+                  subtitle={formData.lokasi}
+                  height="h-48"
+                  zoom={14}
+                  interactive
+                  onPickCoordinates={(lat, lng) =>
+                    setFormData((prev) => ({ ...prev, latitude: String(lat), longitude: String(lng) }))
+                  }
+                />
               </div>
 
               <ImageInput

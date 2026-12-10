@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, WisataCard } from '../../components/ui/ContentCard';
+import DirectoryMap from '../../components/ui/DirectoryMap';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -172,6 +173,15 @@ const WisataDetailPage = () => {
                   </div>
                 </div>
               </div>
+
+              <DirectoryMap
+                latitude={item.latitude}
+                longitude={item.longitude}
+                title={item.namaDestinasi}
+                subtitle={item.lokasi}
+                badge={item.kategoriWisata}
+                height="h-56"
+              />
 
               <a
                 href={mapsUrl}
