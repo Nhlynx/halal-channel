@@ -7,28 +7,37 @@ import {
   Wallet,
   Award,
   Navigation,
-  Heart,
   CheckCircle2,
   FileCheck2,
   Ticket,
   Compass,
   Utensils,
+  X,
+  ShieldCheck,
+  ZoomIn,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback } from '../../components/ui/ContentCard';
 import DirectoryMap from '../../components/ui/DirectoryMap';
+import FavoritButton from '../../components/engagement/FavoritButton';
+import UlasanSection from '../../components/engagement/UlasanSection';
 import { fetchDirectoryDetail } from '../../services/directoryService';
-import { DetailSkeleton, DetailNotFound, DetailBreadcrumb } from './DetailCommon';
+import { DetailSkeleton, DetailNotFound, DetailBreadcrumb, formatTanggalID } from './DetailCommon';
 
-const FAVORITES_KEY = 'halal_channel_favorites';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+const resolveAssetUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('/assets/')) return url;
+  return `${API_ORIGIN}${url}`;
+};
 
 const DirektoriDetail = () => {
   const { tipe: paramTipe, id } = useParams();
   const [resolvedTipe, setResolvedTipe] = useState(paramTipe === 'wisata' ? 'wisata' : 'kuliner');
   const [item, setItem] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [certModalOpen, setCertModalOpen] = useState(false);
+  const [certZoomed, setCertZoomed] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -75,30 +84,7 @@ const DirektoriDetail = () => {
     if (!item) return;
     const title = resolvedTipe === 'wisata' ? item.namaDestinasi : item.namaRestoran;
     if (title) document.title = `${title} — Direktori Halal`;
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
-      setIsFavorite(saved.some((f) => f.id === item.id && f.tipe === resolvedTipe));
-    } catch {
-      setIsFavorite(false);
-    }
   }, [item, resolvedTipe]);
-
-  const handleToggleFavorite = () => {
-    if (!item) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
-      const exists = saved.some((f) => f.id === item.id && f.tipe === resolvedTipe);
-      const next = exists
-        ? saved.filter((f) => !(f.id === item.id && f.tipe === resolvedTipe))
-        : [...saved, { id: item.id, tipe: resolvedTipe }];
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
-      setIsFavorite(!exists);
-      toast.success(!exists ? 'Disimpan ke daftar Favorit!' : 'Dihapus dari Favorit.');
-    } catch {
-      toast.error('Gagal menyimpan favorit.');
-    }
-  };
 
   if (isLoading) return <DetailSkeleton />;
   if (!item) {
@@ -165,31 +151,52 @@ const DirektoriDetail = () => {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleToggleFavorite}
-                    className={`btn btn-sm rounded-xl gap-1.5 ${
-                      isFavorite
-                        ? 'bg-rose-500 hover:bg-rose-600 text-white border-0'
-                        : 'btn-outline border-slate-300 dark:border-slate-700'
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${isFavorite ? 'fill-white' : ''}`} />
-                    {isFavorite ? 'Tersimpan' : 'Simpan Favorit'}
-                  </button>
+                  <FavoritButton
+                    tipeEntitas={isWisata ? 'Wisata' : 'Restoran'}
+                    entitasId={item.id}
+                    detail={{
+                      judul: title,
+                      subjudul: isWisata ? item.kategoriWisata : item.kategoriKuliner,
+                      foto: imgSrc,
+                      linkTo: `/direktori/${resolvedTipe}/${item.id}`,
+                    }}
+                  />
                 </div>
 
                 {!isWisata ? (
-                  <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-200 dark:border-emerald-800/50 flex items-start gap-3">
-                    <FileCheck2 className="w-5 h-5 text-[#1b6a54] dark:text-[#dec684] mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#1b6a54] dark:text-[#dec684]">
-                        Status Sertifikasi Halal: {item.statusSertifikasi || 'Terverifikasi BPJPH'}
-                      </p>
-                      <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                        No. Sertifikat: {item.nomorSertifikatHalal || 'Terdaftar / Self Declare'}
-                      </p>
+                  <div className="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-900/25 border border-emerald-200 dark:border-emerald-800/50 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <FileCheck2 className="w-5 h-5 text-[#1b6a54] dark:text-[#dec684] mt-0.5 flex-shrink-0" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#1b6a54] dark:text-[#dec684]">
+                          Status Sertifikasi Halal: {item.statusSertifikasi || 'Terverifikasi BPJPH'}
+                        </p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          No. Sertifikat: {item.nomorSertifikatHalal || 'Terdaftar / Self Declare'}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300">
+                          Lembaga Penerbit: <span className="font-semibold">{item.lembagaPenerbit || 'BPJPH RI'}</span>
+                        </p>
+                        {item.tanggalTerbitSertifikat && (
+                          <p className="text-xs text-slate-600 dark:text-slate-300">
+                            Tanggal Terbit: <span className="font-semibold">{formatTanggalID(item.tanggalTerbitSertifikat)}</span>
+                          </p>
+                        )}
+                      </div>
                     </div>
+
+                    {item.fotoSertifikat && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCertZoomed(false);
+                          setCertModalOpen(true);
+                        }}
+                        className="btn btn-outline btn-sm border-[#1b6a54] text-[#1b6a54] dark:border-[#dec684] dark:text-[#dec684] hover:bg-[#1b6a54] hover:text-white rounded-xl gap-1.5"
+                      >
+                        <ShieldCheck className="w-4 h-4" /> Lihat Bukti Sertifikat Resmi
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3 text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -234,6 +241,9 @@ const DirektoriDetail = () => {
                   </div>
                 </div>
               )}
+
+              {/* Ulasan & Rating Pengunjung (khusus Restoran) */}
+              {!isWisata && <UlasanSection restoranId={item.id} />}
 
               <div>
                 <Link
@@ -308,6 +318,64 @@ const DirektoriDetail = () => {
           </div>
         </div>
       </section>
+
+      {/* Modal Pratinjau Bukti Sertifikat Halal Resmi (daisyUI dialog modal) */}
+      {item.fotoSertifikat && (
+        <dialog className={`modal ${certModalOpen ? 'modal-open' : ''}`}>
+          <div className="modal-box w-11/12 max-w-4xl bg-white dark:bg-[#14231e] rounded-3xl border border-[#e8dfcf] dark:border-[#223831] p-6 sm:p-8 relative">
+            <button
+              type="button"
+              onClick={() => setCertModalOpen(false)}
+              className="btn btn-sm btn-circle btn-ghost absolute right-4 top-4"
+              aria-label="Tutup modal sertifikat"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pr-8">
+              <div>
+                <span className="badge badge-success badge-sm text-white font-bold mb-1">
+                  Dokumen Resmi BPJPH RI
+                </span>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">
+                  Bukti Sertifikat Halal — {title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCertZoomed((z) => !z)}
+                className="btn btn-xs btn-outline rounded-lg gap-1"
+              >
+                <ZoomIn className="w-3.5 h-3.5" /> {certZoomed ? 'Ukuran Normal' : 'Perbesar'}
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] overflow-auto rounded-2xl border border-slate-200 dark:border-[#223831] bg-slate-100 dark:bg-[#0b1410] p-3 flex justify-center">
+              <img
+                src={resolveAssetUrl(item.fotoSertifikat)}
+                alt={`Sertifikat Halal ${title}`}
+                className={`rounded-xl object-contain transition-all duration-200 ${
+                  certZoomed ? 'w-[140%] max-w-none' : 'max-h-[60vh] w-auto'
+                }`}
+              />
+            </div>
+
+            <div className="mt-4 p-4 rounded-2xl bg-[#f9f6ef] dark:bg-[#0f1915] border border-[#e8dfcf] dark:border-[#223831] text-xs sm:text-sm space-y-1">
+              <p className="font-bold text-slate-900 dark:text-white">
+                Nomor Sertifikat: {item.nomorSertifikatHalal || '-'}
+              </p>
+              <p className="text-slate-600 dark:text-slate-300">
+                Lembaga Penerbit: {item.lembagaPenerbit || 'BPJPH RI'}
+                {item.tanggalTerbitSertifikat ? ` • Terbit: ${formatTanggalID(item.tanggalTerbitSertifikat)}` : ''}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                Dokumen ini ditandatangani secara elektronik (BSrE / QR Code) sesuai regulasi Badan Penyelenggara Jaminan Produk Halal Republik Indonesia.
+              </p>
+            </div>
+          </div>
+          <div className="modal-backdrop bg-black/70" onClick={() => setCertModalOpen(false)} />
+        </dialog>
+      )}
     </PublicLayout>
   );
 };

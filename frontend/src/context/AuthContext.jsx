@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
    * @param {Object} userData - Data profil pengguna (harus mengandung role.namaRole)
    * @param {string} authToken - Token JWT yang diterbitkan backend
    */
-  const login = (userData, authToken) => {
+  const login = (userData, authToken, redirectTo = null) => {
     setToken(authToken);
     setUser(userData);
 
@@ -69,9 +69,12 @@ export const AuthProvider = ({ children }) => {
     // Pasang header Authorization pada Axios
     api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
 
-    // Redirect & notifikasi berdasarkan role
+    // Redirect & notifikasi berdasarkan role atau query redirect
     const roleName = userData?.role?.namaRole || '';
-    if (roleName.toLowerCase() === 'admin') {
+    if (redirectTo && redirectTo.startsWith('/')) {
+      toast.success('Login berhasil!');
+      navigate(redirectTo, { replace: true });
+    } else if (roleName.toLowerCase() === 'admin') {
       toast.success('Selamat datang Admin!');
       navigate('/admin/dashboard', { replace: true });
     } else {

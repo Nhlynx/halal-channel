@@ -13,6 +13,7 @@ import {
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, WisataCard } from '../../components/ui/ContentCard';
 import DirectoryMap from '../../components/ui/DirectoryMap';
+import FavoritButton from '../../components/engagement/FavoritButton';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -191,6 +192,8 @@ const WisataDetailPage = () => {
               >
                 <Navigation className="w-4 h-4" /> Buka di Google Maps
               </a>
+
+              <FavoritButton tipeEntitas="Wisata" entitasId={item.id} className="w-full" />
             </div>
           </aside>
         </div>

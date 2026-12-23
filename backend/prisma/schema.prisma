@@ -188,8 +188,11 @@ model Restoran {
   kecamatan            String            @db.VarChar(100)
   latitude             Decimal?          @db.Decimal(10, 8)
   longitude            Decimal?          @db.Decimal(11, 8)
-  nomorSertifikatHalal String?           @map("nomor_sertifikat_halal") @db.VarChar(100)
-  statusSertifikasi    StatusSertifikasi @map("status_sertifikasi")
+  nomorSertifikatHalal    String?           @map("nomor_sertifikat_halal") @db.VarChar(100)
+  fotoSertifikat          String?           @map("foto_sertifikat") @db.LongText
+  lembagaPenerbit         String?           @default("BPJPH RI") @map("lembaga_penerbit") @db.VarChar(100)
+  tanggalTerbitSertifikat DateTime?         @map("tanggal_terbit_sertifikat")
+  statusSertifikasi       StatusSertifikasi @map("status_sertifikasi")
   statusVerifikasi     String            @default("VERIFIED") @map("status_verifikasi") @db.VarChar(50)
   jamOperasional       String            @map("jam_operasional") @db.VarChar(100)
   kisaranHarga         String            @map("kisaran_harga") @db.VarChar(100)
@@ -253,6 +256,7 @@ model UlasanRestoran {
   restoran Restoran @relation(fields: [restoranId], references: [id], onDelete: Cascade)
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, restoranId])
   @@map("ulasan_restoran")
 }
 
@@ -271,6 +275,7 @@ model Komentar {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([tipeEntitas, entitasId])
   @@map("komentar")
 }
 
@@ -290,6 +295,8 @@ model Favorit {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, tipeEntitas, entitasId])
+  @@index([tipeEntitas, entitasId])
   @@map("favorit")
 }
 

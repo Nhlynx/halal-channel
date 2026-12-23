@@ -19,6 +19,9 @@ const formatRestoran = (r) => ({
       ? 'Self Declare'
       : r.statusSertifikasi,
   nomorSertifikatHalal: r.nomorSertifikatHalal || '',
+  fotoSertifikat: r.fotoSertifikat || '',
+  lembagaPenerbit: r.lembagaPenerbit || 'BPJPH RI',
+  tanggalTerbitSertifikat: r.tanggalTerbitSertifikat || null,
   alamat: r.alamat || '',
   kecamatan: r.kecamatan || '',
   latitude: r.latitude ? Number(r.latitude) : -6.3688,

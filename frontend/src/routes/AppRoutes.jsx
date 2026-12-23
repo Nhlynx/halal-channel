@@ -14,6 +14,7 @@ import ArtikelDetailPage from '../pages/public/ArtikelDetailPage';
 import PodcastDetailPage from '../pages/public/PodcastDetailPage';
 import DirektoriCatalog from '../pages/public/DirektoriCatalog';
 import DirektoriDetail from '../pages/public/DirektoriDetail';
+import FavoritSaya from '../pages/public/FavoritSaya';
 
 // Admin
 import ProtectedAdminRoute from '../pages/admin/ProtectedAdminRoute';
@@ -26,6 +27,7 @@ import AdminWisata from '../pages/admin/AdminWisata';
 import AdminMedia from '../pages/admin/AdminMedia';
 import AdminUsers from '../pages/admin/AdminUsers';
 import AdminLogs from '../pages/admin/AdminLogs';
+import ModerasiKomunitas from '../pages/admin/ModerasiKomunitas';
 
 /** Placeholder Lupa Password */
 const PlaceholderPage = ({ title, description }) => (
@@ -64,6 +66,7 @@ const AppRoutes = () => {
         <Route path="/artikel/:id" element={<ArtikelDetailPage />} />
         <Route path="/podcast" element={<PodcastPage />} />
         <Route path="/podcast/:id" element={<PodcastDetailPage />} />
+        <Route path="/favorit" element={<FavoritSaya />} />
 
         {/* Lupa Password */}
         <Route
@@ -94,6 +97,7 @@ const AppRoutes = () => {
           <Route path="wisata" element={<AdminWisata />} />
           <Route path="media" element={<AdminMedia />} />
           <Route path="users" element={<AdminUsers />} />
+          <Route path="moderasi" element={<ModerasiKomunitas />} />
           <Route path="logs" element={<AdminLogs />} />
         </Route>
 

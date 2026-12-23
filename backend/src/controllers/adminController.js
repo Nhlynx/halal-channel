@@ -14,6 +14,9 @@ const formatRestoran = (r) => ({
       ? 'Self Declare'
       : r.statusSertifikasi,
   nomorSertifikatHalal: r.nomorSertifikatHalal || '',
+  fotoSertifikat: r.fotoSertifikat || '',
+  lembagaPenerbit: r.lembagaPenerbit || 'BPJPH RI',
+  tanggalTerbitSertifikat: r.tanggalTerbitSertifikat || null,
   alamat: r.alamat || '',
   kecamatan: r.kecamatan || '',
   latitude: r.latitude ? Number(r.latitude) : -6.3688,
@@ -439,6 +442,9 @@ const createKuliner = async (req, res) => {
       kategoriKuliner = 'Restoran Korea Halal',
       statusSertifikasi = 'Terverifikasi BPJPH',
       nomorSertifikatHalal,
+      fotoSertifikat,
+      lembagaPenerbit = 'BPJPH RI',
+      tanggalTerbitSertifikat,
       alamat,
       kecamatan,
       latitude,
@@ -472,6 +478,8 @@ const createKuliner = async (req, res) => {
 
     const lat = latitude ? parseFloat(latitude) : null;
     const lng = longitude ? parseFloat(longitude) : null;
+    const certPhoto = req.file ? `/uploads/sertifikat/${req.file.filename}` : (fotoSertifikat || null);
+    const certDate = tanggalTerbitSertifikat ? new Date(tanggalTerbitSertifikat) : null;
 
     const created = await prisma.restoran.create({
       data: {
@@ -483,6 +491,9 @@ const createKuliner = async (req, res) => {
         latitude: lat,
         longitude: lng,
         nomorSertifikatHalal: nomorSertifikatHalal || '',
+        fotoSertifikat: certPhoto,
+        lembagaPenerbit: lembagaPenerbit || 'BPJPH RI',
+        tanggalTerbitSertifikat: certDate && !isNaN(certDate.getTime()) ? certDate : null,
         statusSertifikasi: statusCert,
         statusVerifikasi: statusVerifikasi || 'VERIFIED',
         jamOperasional: jamOperasional || '10:00 - 22:00 WIB',
@@ -496,8 +507,10 @@ const createKuliner = async (req, res) => {
       data: {
         adminId,
         aksi: 'Create',
-        modulTarget: 'KULINER',
-        keterangan: `Menambahkan restoran baru '${namaRestoran.trim()}'`,
+        modulTarget: 'Restoran',
+        keterangan: certPhoto
+          ? `Menambahkan restoran '${namaRestoran.trim()}' beserta bukti sertifikat halal (${nomorSertifikatHalal || '-'})`
+          : `Menambahkan restoran baru '${namaRestoran.trim()}'`,
       },
     }).catch(() => {});
 
@@ -520,6 +533,9 @@ const updateKuliner = async (req, res) => {
       kategoriKuliner,
       statusSertifikasi,
       nomorSertifikatHalal,
+      fotoSertifikat,
+      lembagaPenerbit,
+      tanggalTerbitSertifikat,
       alamat,
       kecamatan,
       latitude,
@@ -542,6 +558,16 @@ const updateKuliner = async (req, res) => {
     if (latitude !== undefined) updateData.latitude = latitude ? parseFloat(latitude) : null;
     if (longitude !== undefined) updateData.longitude = longitude ? parseFloat(longitude) : null;
     if (nomorSertifikatHalal !== undefined) updateData.nomorSertifikatHalal = nomorSertifikatHalal;
+    if (req.file) {
+      updateData.fotoSertifikat = `/uploads/sertifikat/${req.file.filename}`;
+    } else if (fotoSertifikat !== undefined) {
+      updateData.fotoSertifikat = fotoSertifikat || null;
+    }
+    if (lembagaPenerbit !== undefined) updateData.lembagaPenerbit = lembagaPenerbit || 'BPJPH RI';
+    if (tanggalTerbitSertifikat !== undefined) {
+      const parsedDate = tanggalTerbitSertifikat ? new Date(tanggalTerbitSertifikat) : null;
+      updateData.tanggalTerbitSertifikat = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate : null;
+    }
     if (kisaranHarga !== undefined) updateData.kisaranHarga = kisaranHarga;
     if (jamOperasional !== undefined) updateData.jamOperasional = jamOperasional;
     if (statusVerifikasi !== undefined) updateData.statusVerifikasi = statusVerifikasi;
@@ -570,12 +596,15 @@ const updateKuliner = async (req, res) => {
 
     const adminId = await getDefaultAdminId(req);
     if (adminId) {
+      const hasCertChange = Boolean(req.file || fotoSertifikat !== undefined || lembagaPenerbit !== undefined || tanggalTerbitSertifikat !== undefined);
       await prisma.logAktivitasAdmin.create({
         data: {
           adminId,
           aksi: 'Update',
-          modulTarget: 'KULINER',
-          keterangan: `Memperbarui data tempat makan '${updated.namaRestoran}'`,
+          modulTarget: 'Restoran',
+          keterangan: hasCertChange
+            ? `Memperbarui data & bukti sertifikat halal '${updated.namaRestoran}'`
+            : `Memperbarui data tempat makan '${updated.namaRestoran}'`,
         },
       }).catch(() => {});
     }

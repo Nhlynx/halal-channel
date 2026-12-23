@@ -4,6 +4,8 @@ import { ArrowLeft, Clock, User, Calendar, BookOpen, Share2 } from 'lucide-react
 import toast from 'react-hot-toast';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, ArtikelCard } from '../../components/ui/ContentCard';
+import FavoritButton from '../../components/engagement/FavoritButton';
+import KomentarSection from '../../components/engagement/KomentarSection';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -88,12 +90,15 @@ const ArtikelDetailPage = () => {
                 </span>
               </div>
 
-              <button
-                onClick={handleShare}
-                className="btn btn-sm btn-ghost border border-slate-200 dark:border-slate-700 rounded-xl gap-1.5"
-              >
-                <Share2 className="w-4 h-4" /> Bagikan
-              </button>
+              <div className="flex items-center gap-2">
+                <FavoritButton tipeEntitas="Edukasi" entitasId={item.id} />
+                <button
+                  onClick={handleShare}
+                  className="btn btn-sm btn-ghost border border-slate-200 dark:border-slate-700 rounded-xl gap-1.5"
+                >
+                  <Share2 className="w-4 h-4" /> Bagikan
+                </button>
+              </div>
             </div>
           </header>
 
@@ -127,6 +132,11 @@ const ArtikelDetailPage = () => {
                 <p className="text-slate-400 italic">Konten artikel belum tersedia.</p>
               )}
             </div>
+          </div>
+
+          {/* Kolom Komentar & Diskusi */}
+          <div className="mt-8">
+            <KomentarSection tipeEntitas="Edukasi" entitasId={item.id} />
           </div>
 
           {/* Tombol Kembali */}

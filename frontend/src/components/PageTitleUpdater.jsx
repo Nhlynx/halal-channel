@@ -16,7 +16,9 @@ const ROUTE_TITLES = {
   '/admin/wisata': 'Wisata Halal',
   '/admin/media': 'Media Podcast & Shorts',
   '/admin/users': 'Kelola Admin',
+  '/admin/moderasi': 'Moderasi Komunitas',
   '/admin/logs': 'Audit Log',
+  '/favorit': 'Favorit Saya — Halal Channel',
 };
 
 /**

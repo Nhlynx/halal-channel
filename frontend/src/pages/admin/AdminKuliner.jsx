@@ -40,6 +40,9 @@ const AdminKuliner = () => {
     kategoriKuliner: 'Restoran Korea Halal',
     statusSertifikasi: 'Terverifikasi BPJPH',
     nomorSertifikatHalal: '',
+    fotoSertifikat: '',
+    lembagaPenerbit: 'BPJPH RI',
+    tanggalTerbitSertifikat: '',
     alamat: '',
     kecamatan: 'Beji',
     latitude: '-6.3688',
@@ -106,6 +109,9 @@ const AdminKuliner = () => {
       kategoriKuliner: 'Restoran Korea Halal',
       statusSertifikasi: 'Terverifikasi BPJPH',
       nomorSertifikatHalal: '',
+      fotoSertifikat: '',
+      lembagaPenerbit: 'BPJPH RI',
+      tanggalTerbitSertifikat: '',
       alamat: '',
       kecamatan: 'Beji',
       latitude: '-6.3688',
@@ -125,6 +131,11 @@ const AdminKuliner = () => {
       kategoriKuliner: item.kategoriKuliner || 'Restoran Korea Halal',
       statusSertifikasi: item.statusSertifikasi || 'Terverifikasi BPJPH',
       nomorSertifikatHalal: item.nomorSertifikatHalal || '',
+      fotoSertifikat: item.fotoSertifikat || '',
+      lembagaPenerbit: item.lembagaPenerbit || 'BPJPH RI',
+      tanggalTerbitSertifikat: item.tanggalTerbitSertifikat
+        ? String(item.tanggalTerbitSertifikat).slice(0, 10)
+        : '',
       alamat: item.alamat || '',
       kecamatan: item.kecamatan || 'Beji',
       latitude: item.latitude ? String(item.latitude) : '-6.3688',
@@ -474,6 +485,45 @@ const AdminKuliner = () => {
                   onChange={(e) => setFormData({ ...formData, nomorSertifikatHalal: e.target.value })}
                   placeholder="Contoh: ID32110001234560124"
                   className="input input-bordered w-full px-4 py-3 h-auto rounded-2xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white focus:border-[#1b6a54]"
+                />
+              </div>
+
+              {/* Bukti Sertifikat Halal Resmi (BPJPH RI) */}
+              <div className="space-y-4 p-4 rounded-2xl bg-emerald-50/50 dark:bg-[#101c18] border border-emerald-200/70 dark:border-[#223831]">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#1b6a54] dark:text-[#dec684]">
+                  Dokumen Bukti Sertifikat Halal Resmi
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                      Lembaga Penerbit
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.lembagaPenerbit}
+                      onChange={(e) => setFormData({ ...formData, lembagaPenerbit: e.target.value })}
+                      placeholder="BPJPH RI"
+                      className="input input-bordered w-full px-4 py-2.5 h-auto rounded-xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                      Tanggal Terbit Sertifikat
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.tanggalTerbitSertifikat}
+                      onChange={(e) => setFormData({ ...formData, tanggalTerbitSertifikat: e.target.value })}
+                      className="input input-bordered w-full px-4 py-2.5 h-auto rounded-xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <ImageInput
+                  label="Unggah / URL Foto Sertifikat Halal"
+                  value={formData.fotoSertifikat}
+                  onChange={(val) => setFormData({ ...formData, fotoSertifikat: val })}
                 />
               </div>
 

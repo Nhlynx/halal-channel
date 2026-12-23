@@ -1,6 +1,42 @@
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const multer = require('multer');
 const router = express.Router();
 const { verifyToken, checkRole } = require('../middlewares/authMiddleware');
+
+const certUploadDir = path.join(__dirname, '../../uploads/sertifikat');
+const certUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      try {
+        fs.mkdirSync(certUploadDir, { recursive: true });
+      } catch {
+        // ignore on read-only serverless
+      }
+      cb(null, certUploadDir);
+    },
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+      cb(null, `${crypto.randomUUID()}${ext}`);
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+const handleOptionalCertUpload = (req, res, next) => {
+  if (req.is('multipart/form-data')) {
+    certUpload.single('fotoSertifikat')(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+      next();
+    });
+  } else {
+    next();
+  }
+};
 const {
   getDashboardStats,
   getLogs,
@@ -30,13 +66,16 @@ const {
   deleteMedia,
 } = require('../controllers/adminController');
 
+const { getModerasiList } = require('../controllers/ulasanController');
+
 // Proteksi seluruh rute /api/admin/* khusus peran Admin
 router.use(verifyToken);
 router.use(checkRole(['Admin']));
 
-// Summary & Logs
+// Summary, Logs & Moderasi
 router.get('/dashboard/stats', getDashboardStats);
 router.get('/logs', getLogs);
+router.get('/moderasi', getModerasiList);
 
 // Manajemen Admin & Pengguna
 router.get('/users', getAdminUsers);
@@ -45,8 +84,8 @@ router.delete('/users/:id', deleteAdminUser);
 
 // CRUD Kuliner & Resto Korea Halal
 router.get('/kuliner', getKuliner);
-router.post('/kuliner', createKuliner);
-router.put('/kuliner/:id', updateKuliner);
+router.post('/kuliner', handleOptionalCertUpload, createKuliner);
+router.put('/kuliner/:id', handleOptionalCertUpload, updateKuliner);
 router.delete('/kuliner/:id', deleteKuliner);
 router.patch('/kuliner/:id/status', updateKulinerStatus);
 

@@ -113,6 +113,11 @@ export const PublicNavbar = ({ onSearchClick }) => {
                 </li>
               )}
               <li>
+                <button onClick={() => navigate('/favorit')} className="text-sm font-medium">
+                  Favorit Saya
+                </button>
+              </li>
+              <li>
                 <button onClick={logout} className="text-sm font-medium text-red-500">
                   Keluar
                 </button>
@@ -225,8 +230,13 @@ export const PublicFooter = () => (
       </div>
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 text-xs text-slate-500">
-        <p>© 2026 Halal Channel × RPNN Depok. Seluruh hak cipta dilindungi.</p>
-        <div className="flex gap-4">
+        <div>
+          <p>© 2026 Halal Channel × RPNN Depok. Seluruh hak cipta dilindungi.</p>
+          <p className="text-[11px] text-slate-400 mt-1">
+            Data status kehalalan pada Direktori Halal Channel merujuk pada dokumen sertifikat resmi yang diterbitkan oleh BPJPH (Badan Penyelenggara Jaminan Produk Halal) Republik Indonesia.
+          </p>
+        </div>
+        <div className="flex gap-4 flex-shrink-0">
           {['Kebijakan Privasi', 'Syarat & Ketentuan', 'Regulasi Halal'].map((l) => (
             <a key={l} href="#" className="hover:text-emerald-400 transition">{l}</a>
           ))}

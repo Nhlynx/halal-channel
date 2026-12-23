@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +10,8 @@ import logoHalalChannelClean from '../assets/Logo Halal Channel (Clean).png';
 const LoginForm = ({ isModal = false, onClose }) => {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTarget = searchParams.get('redirect');
 
   // Set judul tab browser khusus untuk halaman Login Admin
   useDocumentTitle('Login Pengguna');
@@ -86,7 +88,7 @@ const LoginForm = ({ isModal = false, onClose }) => {
         const { token, user: userData } = response.data.data;
 
         // Panggil fungsi login dari AuthContext (akan mengarahkan rute otomatis)
-        login(userData, token);
+        login(userData, token, redirectTarget);
 
         if (isModal && onClose) {
           onClose();

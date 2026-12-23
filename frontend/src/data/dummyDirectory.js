@@ -6,6 +6,27 @@
 
 export const DUMMY_KULINER = [
   {
+    id: 'dummy-kuliner-ratna',
+    namaRestoran: 'Usaha Kuliner Ratna Maulida',
+    kategoriKuliner: 'F&B Lokal Depok',
+    statusSertifikasi: 'Self Declare',
+    nomorSertifikatHalal: 'ID32110002234780223',
+    lembagaPenerbit: 'BPJPH RI (Keputusan Komite Fatwa: KF-SD-202305027202)',
+    tanggalTerbitSertifikat: '2023-05-10',
+    fotoSertifikat: '/assets/sertifikat/sertifikat-halal-resmi.jpeg',
+    alamat: 'Permata Depok Mutiara Blok B (No. Disamarkan), Pondok Jaya, Cipayung, Kota Depok, Jawa Barat',
+    kecamatan: 'Cipayung',
+    latitude: -6.425612,
+    longitude: 106.809124,
+    kisaranHarga: 'Rp 15.000 - Rp 45.000',
+    jamOperasional: '08:00 - 20:00 WIB',
+    statusVerifikasi: 'VERIFIED',
+    foto: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
+    fotoUtama: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80',
+    rataRataRating: 4.9,
+    jumlahUlasan: 19,
+  },
+  {
     id: 'dummy-kuliner-1',
     namaRestoran: 'Resto Seoul Kitchen Halal Certified',
     kategoriKuliner: 'Restoran Korea Halal',

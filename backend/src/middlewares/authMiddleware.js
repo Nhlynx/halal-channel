@@ -1,38 +1,80 @@
-const jwt = require('jsonwebtoken'); 
-// Middleware untuk memverifikasi JWT Token dari Request Header 
-const verifyToken = (req, res, next) => { 
-const authHeader = req.headers['authorization']; const token = authHeader && authHeader.split(' ')[1]; // Format: "Bearer <token>"
+const jwt = require('jsonwebtoken');
+const prisma = require('../config/db');
 
-if (!token) { 
- return res.status(401).json({ 
-	success: false, 
-	message: 'Akses ditolak. Token autentikasi tidak ditemukan.', 
- }); 
-}
+// Middleware untuk memverifikasi JWT Token dari Request Header
+const verifyToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1]; // Format: "Bearer <token>"
 
-try { 
- const secretKey = process.env.JWT_SECRET || 'secret_key_rpnn_halal_2026'; 
- const decoded = jwt.verify(token, secretKey); 
- req.user = decoded; 
- next(); 
- } catch (error) { 
-  return res.status(401).json({ 
-   success: false, 
-   message: 'Token tidak valid atau telah kedaluwarsa.', 
-  }); 
- } 
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: 'Sesi berakhir atau tidak terautentikasi. Silakan login kembali.',
+    });
+  }
+
+  try {
+    const secretKey = process.env.JWT_SECRET || 'secret_key_rpnn_halal_2026';
+    const decoded = jwt.verify(token, secretKey);
+    req.user = {
+      ...decoded,
+      namaRole: decoded.roleName || decoded.namaRole || '',
+    };
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: 'Token tidak valid atau telah kedaluwarsa.',
+    });
+  }
 };
 
-// Middleware untuk membatasi akses berdasarkan Role (misal: Admin saja) 
-const checkRole = (allowedRoles) => { 
- return (req, res, next) => { 
-  if (!req.user || !allowedRoles.includes(req.user.roleName)) { 
-   return res.status(403).json({ 
-    success: false, 
-    message: 'Akses ditolak. Anda tidak memiliki izin untuk mengakses resource ini.', 
-   }); 
-  } next(); 
- }; 
+// Middleware untuk membatasi akses berdasarkan Role (misal: Admin atau User)
+const checkRole = (allowedRoles) => {
+  return (req, res, next) => {
+    const userRole = req.user?.namaRole || req.user?.roleName || '';
+    if (!req.user || !allowedRoles.includes(userRole)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+      });
+    }
+    next();
+  };
 };
 
-module.exports = { verifyToken, checkRole };
+// Middleware untuk memeriksa kepemilikan resource atau peran Admin
+const checkOwnershipOrAdmin = (modelName) => {
+  return async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const record = await prisma[modelName].findUnique({ where: { id } });
+
+      if (!record) {
+        return res.status(404).json({
+          success: false,
+          message: 'Data target tidak ditemukan.',
+        });
+      }
+
+      const userRole = req.user?.namaRole || req.user?.roleName || '';
+      if (record.userId !== req.user?.id && userRole !== 'Admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
+        });
+      }
+
+      req.targetRecord = record;
+      next();
+    } catch (error) {
+      console.error(`Error checkOwnershipOrAdmin (${modelName}):`, error);
+      return res.status(500).json({
+        success: false,
+        message: 'Terjadi kesalahan saat memverifikasi kepemilikan data.',
+      });
+    }
+  };
+};
+
+module.exports = { verifyToken, checkRole, checkOwnershipOrAdmin };

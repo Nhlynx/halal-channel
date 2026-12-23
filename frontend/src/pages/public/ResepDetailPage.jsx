@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, ResepCard } from '../../components/ui/ContentCard';
+import FavoritButton from '../../components/engagement/FavoritButton';
+import KomentarSection from '../../components/engagement/KomentarSection';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -90,15 +92,18 @@ const ResepDetailPage = () => {
             </figure>
 
             <div className="card-body lg:w-7/12 p-6 sm:p-8 justify-center gap-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {item.kategoriResep && (
-                  <span className="badge bg-orange-500 text-white border-0 font-bold px-3 py-3">
-                    {item.kategoriResep}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.kategoriResep && (
+                    <span className="badge bg-orange-500 text-white border-0 font-bold px-3 py-3">
+                      {item.kategoriResep}
+                    </span>
+                  )}
+                  <span className="badge bg-emerald-100 dark:bg-emerald-900/40 text-[#1b6a54] dark:text-[#dec684] border-0 font-bold px-3 py-3">
+                    100% Bahan Halal
                   </span>
-                )}
-                <span className="badge bg-emerald-100 dark:bg-emerald-900/40 text-[#1b6a54] dark:text-[#dec684] border-0 font-bold px-3 py-3">
-                  100% Bahan Halal
-                </span>
+                </div>
+                <FavoritButton tipeEntitas="Resep" entitasId={item.id} />
               </div>
 
               <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
@@ -213,6 +218,11 @@ const ResepDetailPage = () => {
                 </Link>
               </div>
             </div>
+          </div>
+
+          {/* Kolom Komentar & Diskusi */}
+          <div className="mt-8">
+            <KomentarSection tipeEntitas="Resep" entitasId={item.id} />
           </div>
         </div>
       </section>

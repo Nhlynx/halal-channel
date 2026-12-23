@@ -10,6 +10,7 @@ import {
   Compass,
   Video,
   Users,
+  ShieldAlert,
   FileText,
   LogOut,
   Menu,
@@ -65,6 +66,12 @@ const AdminLayout = () => {
       name: 'Kelola Admin',
       path: '/admin/users',
       icon: Users,
+      badge: null,
+    },
+    {
+      name: 'Moderasi Komunitas',
+      path: '/admin/moderasi',
+      icon: ShieldAlert,
       badge: null,
     },
     {
