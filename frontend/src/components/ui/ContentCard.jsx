@@ -201,7 +201,12 @@ export const ArtikelCard = ({ item, linkTo }) => (
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" /> {item.waktuBaca || '5 menit'}
         </span>
-        <span className="font-medium truncate max-w-[100px]">{item.penulis}</span>
+        <span
+          className="font-medium truncate max-w-[120px]"
+          title={`Sumber: ${item.sumber || item.penulis || '-'}`}
+        >
+          {item.sumber || item.penulis}
+        </span>
       </div>
     </div>
   </Link>

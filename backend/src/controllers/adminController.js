@@ -35,6 +35,7 @@ const formatEdukasi = (e) => ({
   slug: e.slug,
   kategori: e.kategoriEdukasi?.namaKategori || 'Sains Pangan',
   penulis: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
+  sumber: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
   ringkasan: e.ringkasan || (e.isiKonten ? e.isiKonten.slice(0, 180) + '...' : ''),
   isiKonten: e.isiKonten || '',
   statusPublikasi: e.statusPublikasi === 'Published' ? 'PUBLISHED' : 'DRAFT',
@@ -718,11 +719,13 @@ const createEdukasi = async (req, res) => {
       judul,
       kategori = 'Sains Pangan',
       penulis,
+      sumber,
       ringkasan,
       isiKonten,
       statusPublikasi = 'PUBLISHED',
       foto,
     } = req.body;
+    const sumberValue = sumber !== undefined ? sumber : penulis;
 
     if (!judul || !judul.trim()) {
       return res.status(400).json({ success: false, message: 'Judul artikel wajib diisi.' });
@@ -749,7 +752,7 @@ const createEdukasi = async (req, res) => {
         kategoriEdukasiId: cat.id,
         judul: judul.trim(),
         slug,
-        penulis: penulis || 'Tim Halal Channel',
+        penulis: sumberValue || 'Tim Halal Channel',
         ringkasan: ringkasan || (isiKonten ? isiKonten.slice(0, 180) + '...' : ''),
         isiKonten: isiKonten || '',
         statusPublikasi: pubStatus,
@@ -781,7 +784,8 @@ const createEdukasi = async (req, res) => {
 const updateEdukasi = async (req, res) => {
   try {
     const { id } = req.params;
-    const { judul, kategori, penulis, ringkasan, isiKonten, statusPublikasi, foto } = req.body;
+    const { judul, kategori, penulis, sumber, ringkasan, isiKonten, statusPublikasi, foto } = req.body;
+    const sumberValue = sumber !== undefined ? sumber : penulis;
 
     const existing = await prisma.edukasi.findUnique({ where: { id } });
     if (!existing) {
@@ -790,7 +794,7 @@ const updateEdukasi = async (req, res) => {
 
     const updateData = {};
     if (judul) updateData.judul = judul.trim();
-    if (penulis !== undefined) updateData.penulis = penulis;
+    if (sumberValue !== undefined) updateData.penulis = sumberValue;
     if (ringkasan !== undefined) updateData.ringkasan = ringkasan;
     if (isiKonten !== undefined) updateData.isiKonten = isiKonten;
     if (foto) updateData.foto = foto;

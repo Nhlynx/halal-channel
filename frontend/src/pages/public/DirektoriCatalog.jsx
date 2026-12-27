@@ -158,36 +158,51 @@ const DirektoriCatalog = ({ defaultTab = 'kuliner' }) => {
 
   return (
     <PublicLayout>
-      {/* Hero Banner Konsisten Tema Halal Channel */}
-      <section
-        className="relative py-14 px-4 text-center"
-        style={{ background: 'linear-gradient(135deg, #1b6a54 0%, #144d3d 65%, #0f1915 100%)' }}
-      >
+      {/* Hero Banner Direktori Terpadu dengan Background Gambar */}
+      <section className="relative py-16 sm:py-20 px-4 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=1600&q=80"
+          alt="Direktori Halal"
+          className="absolute inset-0 w-full h-full object-cover scale-105"
+        />
         <div
-          className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'radial-gradient(circle, #dec684 1px, transparent 1px)', backgroundSize: '26px 26px' }}
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(135deg, rgba(15,25,21,0.92) 0%, rgba(27,106,84,0.85) 55%, rgba(15,25,21,0.9) 100%)' }}
           aria-hidden="true"
         />
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <span className="badge badge-sm bg-[#dec684]/20 text-[#dec684] border-[#dec684]/40 font-bold mb-3 px-3 py-3">
-            Direktori Interaktif &amp; Geolokasi
+        <div className="relative z-10 max-w-5xl mx-auto text-center">
+          <span className="badge badge-sm bg-[#dec684]/20 text-[#dec684] border-[#dec684]/40 font-bold mb-4 px-3.5 py-3 backdrop-blur-sm">
+            Pusat Direktori Terpadu &amp; Geolokasi
           </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#f9f6ef] mb-3 tracking-tight">
-            Direktori <span className="text-[#dec684]">Halal &amp; Thayyib</span> Terverifikasi
+          <h1 className="text-3xl sm:text-5xl font-black text-[#f9f6ef] mb-4 tracking-tight">
+            Jelajahi <span className="text-[#dec684]">Ekosistem Halal</span> Kota Depok
           </h1>
-          <p className="text-[#f9f6ef]/80 text-sm sm:text-base max-w-2xl mx-auto mb-7">
-            Temukan restoran halal bersertifikat BPJPH, kuliner Korea ramah Muslim, dan destinasi wisata dengan fasilitas ibadah lengkap beserta peta lokasi interaktif.
+          <p className="text-[#f9f6ef]/85 text-sm sm:text-base max-w-2xl mx-auto mb-7 leading-relaxed">
+            Satu pusat pencarian terintegrasi untuk memverifikasi kuliner bersertifikat BPJPH sekaligus menemukan destinasi wisata ramah Muslim dengan peta interaktif.
           </p>
 
+          {/* Mini Highlight Pills */}
+          <div className="flex flex-wrap justify-center gap-2.5 mb-7 text-xs font-semibold text-[#f9f6ef]">
+            <span className="px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+              ✓ Terverifikasi BPJPH RI
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+              ✓ Peta Sebaran Interaktif
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+              ✓ Fasilitas Ramah Muslim
+            </span>
+          </div>
+
           {/* Tabs Mode Direktori (daisyUI tabs-box) */}
-          <div className="inline-flex tabs tabs-box bg-[#0f1915]/60 p-1.5 rounded-2xl border border-[#dec684]/25">
+          <div className="inline-flex tabs tabs-box bg-[#0f1915]/75 backdrop-blur-md p-1.5 rounded-2xl border border-[#dec684]/30 shadow-xl">
             <button
               type="button"
               onClick={() => handleTabSwitch('kuliner')}
-              className={`tab rounded-xl font-bold px-5 gap-2 transition ${
+              className={`tab rounded-xl font-bold px-6 gap-2 transition ${
                 activeTab === 'kuliner'
                   ? 'tab-active bg-[#dec684] text-[#0f1915]'
-                  : 'text-[#f9f6ef]/80 hover:text-white'
+                  : 'text-[#f9f6ef]/85 hover:text-white'
               }`}
             >
               <Utensils className="w-4 h-4" /> Kuliner Halal
@@ -195,10 +210,10 @@ const DirektoriCatalog = ({ defaultTab = 'kuliner' }) => {
             <button
               type="button"
               onClick={() => handleTabSwitch('wisata')}
-              className={`tab rounded-xl font-bold px-5 gap-2 transition ${
+              className={`tab rounded-xl font-bold px-6 gap-2 transition ${
                 activeTab === 'wisata'
                   ? 'tab-active bg-[#dec684] text-[#0f1915]'
-                  : 'text-[#f9f6ef]/80 hover:text-white'
+                  : 'text-[#f9f6ef]/85 hover:text-white'
               }`}
             >
               <Compass className="w-4 h-4" /> Wisata Halal

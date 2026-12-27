@@ -140,7 +140,7 @@ const AdminEdukasi = () => {
     const matchSearch = searchQuery.trim() === ''
       ? true
       : item.judul?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.penulis?.toLowerCase().includes(searchQuery.toLowerCase());
+        (item.sumber || item.penulis || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchKategori && matchSearch;
   });
 
@@ -181,7 +181,7 @@ const AdminEdukasi = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari judul atau penulis..."
+                placeholder="Cari judul atau sumber..."
                 className="grow text-sm text-slate-800 dark:text-slate-200 bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
               {searchQuery && (
@@ -237,7 +237,7 @@ const AdminEdukasi = () => {
                 <tr className="bg-[#f9f6ef]/80 dark:bg-[#162722] border-b border-[#e8dfcf] dark:border-[#223831] text-xs font-extrabold text-[#a08145] dark:text-[#dec684] uppercase tracking-wider">
                   <th className="py-4 px-5">Judul Artikel & Slug</th>
                   <th className="py-4 px-5">Kategori</th>
-                  <th className="py-4 px-5">Penulis / Reviewer</th>
+                  <th className="py-4 px-5">Sumber</th>
                   <th className="py-4 px-5">Status</th>
                   <th className="py-4 px-5 text-right">Aksi</th>
                 </tr>
@@ -258,7 +258,7 @@ const AdminEdukasi = () => {
                         </span>
                       </td>
                       <td className="py-4 px-5 text-slate-700 dark:text-slate-300 font-semibold">
-                        {item.penulis}
+                        {item.sumber || item.penulis || '-'}
                       </td>
                       <td className="py-4 px-5">
                         <span
@@ -373,13 +373,13 @@ const AdminEdukasi = () => {
 
                 <div>
                   <label className="block font-bold text-slate-800 dark:text-slate-200 mb-2">
-                    Penulis / Reviewer
+                    Sumber
                   </label>
                   <input
                     type="text"
                     value={formData.penulis}
                     onChange={(e) => setFormData({ ...formData, penulis: e.target.value })}
-                    placeholder="Contoh: Dr. Ir. Siti Halimah, M.Sc."
+                    placeholder="Contoh: BPJPH RI / LPPOM MUI / tautan sumber"
                     className="input input-bordered w-full px-4 py-3 h-auto rounded-2xl border-slate-300 dark:border-[#28443b] bg-white dark:bg-[#1a2d27] text-slate-900 dark:text-white focus:border-[#1b6a54]"
                   />
                 </div>

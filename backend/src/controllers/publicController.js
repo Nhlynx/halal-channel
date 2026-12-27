@@ -40,6 +40,7 @@ const formatEdukasi = (e) => ({
   slug: e.slug,
   kategori: e.kategoriEdukasi?.namaKategori || 'Sains Pangan',
   penulis: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
+  sumber: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
   ringkasan: e.ringkasan || (e.isiKonten ? e.isiKonten.slice(0, 180) + '...' : ''),
   isiKonten: e.isiKonten || '',
   statusPublikasi: e.statusPublikasi === 'Published' ? 'PUBLISHED' : 'DRAFT',

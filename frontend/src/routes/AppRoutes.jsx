@@ -7,6 +7,8 @@ import Home from '../pages/Home';
 import ResepPage from '../pages/public/ResepPage';
 import ArtikelPage from '../pages/public/ArtikelPage';
 import PodcastPage from '../pages/public/PodcastPage';
+import KulinerPage from '../pages/public/KulinerPage';
+import WisataPage from '../pages/public/WisataPage';
 import WisataDetailPage from '../pages/public/WisataDetailPage';
 import KulinerDetailPage from '../pages/public/KulinerDetailPage';
 import ResepDetailPage from '../pages/public/ResepDetailPage';
@@ -56,9 +58,9 @@ const AppRoutes = () => {
         <Route path="/direktori" element={<DirektoriCatalog defaultTab="kuliner" />} />
         <Route path="/direktori/:tipe/:id" element={<DirektoriDetail />} />
         <Route path="/direktori/:id" element={<DirektoriDetail />} />
-        <Route path="/wisata" element={<DirektoriCatalog defaultTab="wisata" />} />
+        <Route path="/wisata" element={<WisataPage />} />
         <Route path="/wisata/:id" element={<WisataDetailPage />} />
-        <Route path="/kuliner" element={<DirektoriCatalog defaultTab="kuliner" />} />
+        <Route path="/kuliner" element={<KulinerPage />} />
         <Route path="/kuliner/:id" element={<KulinerDetailPage />} />
         <Route path="/resep" element={<ResepPage />} />
         <Route path="/resep/:id" element={<ResepDetailPage />} />

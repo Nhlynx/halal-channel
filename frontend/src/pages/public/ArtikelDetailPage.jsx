@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, User, Calendar, BookOpen, Share2 } from 'lucide-react';
+import { ArrowLeft, Clock, Globe, Calendar, BookOpen, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, ArtikelCard } from '../../components/ui/ContentCard';
@@ -77,8 +77,22 @@ const ArtikelDetailPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-200 dark:border-emerald-900/40">
               <div className="flex flex-wrap items-center gap-5 text-sm text-slate-600 dark:text-slate-300">
                 <span className="flex items-center gap-2 font-semibold">
-                  <User className="w-4 h-4 text-[#1b6a54] dark:text-[#dec684]" />
-                  {item.penulis || 'Tim Halal Channel'}
+                  <Globe className="w-4 h-4 text-[#1b6a54] dark:text-[#dec684] flex-shrink-0" />
+                  <span>
+                    Sumber:{' '}
+                    {/^https?:\/\//i.test(item.sumber || item.penulis || '') ? (
+                      <a
+                        href={item.sumber || item.penulis}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#1b6a54] dark:text-[#dec684] underline break-all"
+                      >
+                        {item.sumber || item.penulis}
+                      </a>
+                    ) : (
+                      item.sumber || item.penulis || 'Tim Halal Channel'
+                    )}
+                  </span>
                 </span>
                 <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                   <Calendar className="w-4 h-4 text-[#1b6a54] dark:text-[#dec684]" />
