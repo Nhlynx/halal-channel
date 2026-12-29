@@ -1,10 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
+
+// Mode demo (pratinjau statis tanpa backend): lewati validasi sesi ke server
+const isDemoMode = () => (import.meta.env.VITE_AUTH_MODE || 'api') === 'demo';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -22,6 +25,11 @@ export const AuthProvider = ({ children }) => {
   // Sinkronisasi token & verifikasi sesi saat pertama kali aplikasi dimuat
   useEffect(() => {
     const initAuth = async () => {
+      if (isDemoMode()) {
+        setLoading(false);
+        return;
+      }
+
       const storedToken = localStorage.getItem('token');
       if (storedToken) {
         // Pasang default Authorization header pada Axios
@@ -51,20 +59,57 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   /**
+   * Fungsi Logout
+   * Menghapus kredensial, token, dan sesi aktif serta mengarahkan ke halaman login.
+   */
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    delete api.defaults.headers.common['Authorization'];
+
+    setUser(null);
+    setToken(null);
+
+    // Alihkan ke rute login
+    navigate('/login', { replace: true });
+  }, [navigate]);
+
+  // Axios response interceptor: tangkap 401 token kedaluwarsa -> logout otomatis & redirect /login
+  useEffect(() => {
+    const interceptorId = api.interceptors.response.use(
+      (res) => res,
+      (error) => {
+        if (isDemoMode()) return Promise.reject(error);
+        const status = error.response?.status;
+        const url = error.config?.url || '';
+        const isAuthEndpoint =
+          url.includes('/auth/login') ||
+          url.includes('/auth/register') ||
+          url.includes('/auth/forgot-password') ||
+          url.includes('/auth/reset-password');
+        if (status === 401 && !isAuthEndpoint && localStorage.getItem('token')) {
+          toast.error('Sesi Anda telah berakhir. Silakan login kembali.');
+          logout();
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => api.interceptors.response.eject(interceptorId);
+  }, [logout]);
+
+  /**
    * Fungsi Login
    * Menyimpan token & user ke state & localStorage, menyetel Authorization header Axios,
    * dan mengarahkan ke rute yang sesuai berdasarkan role pengguna.
-   *
-   * @param {Object} userData - Data profil pengguna (harus mengandung role.namaRole)
-   * @param {string} authToken - Token JWT yang diterbitkan backend
    */
-  const login = (userData, authToken, redirectTo = null) => {
+  const login = (userData, authToken, redirectTo = null, rememberMe = false) => {
     setToken(authToken);
     setUser(userData);
 
     // Simpan ke localStorage
     localStorage.setItem('token', authToken);
     localStorage.setItem('user', JSON.stringify(userData));
+    localStorage.setItem('rememberMe', rememberMe ? '1' : '0');
 
     // Pasang header Authorization pada Axios
     api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
@@ -81,22 +126,6 @@ export const AuthProvider = ({ children }) => {
       toast.success('Login berhasil!');
       navigate('/', { replace: true });
     }
-  };
-
-  /**
-   * Fungsi Logout
-   * Menghapus kredensial, token, dan sesi aktif serta mengarahkan ke halaman login.
-   */
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    delete api.defaults.headers.common['Authorization'];
-
-    setUser(null);
-    setToken(null);
-
-    // Alihkan ke rute login
-    navigate('/login', { replace: true });
   };
 
   const value = {

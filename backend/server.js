@@ -12,6 +12,9 @@ dotenv.config();
 const app = express(); 
 const PORT = process.env.PORT || 5000; 
 
+// Diperlukan agar express-rate-limit membaca IP asli di balik proxy (Vite dev proxy & Vercel)
+app.set('trust proxy', 1);
+
 // Middleware Global 
 app.use(cors()); 
 app.use(express.json({ limit: '15mb' })); 

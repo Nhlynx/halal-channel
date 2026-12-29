@@ -109,19 +109,6 @@ const formatWisata = (w) => ({
   createdAt: w.createdAt,
 });
 
-const formatMedia = (m) => ({
-  id: m.id,
-  judul: m.judul,
-  tipeMedia: m.tipeMedia || 'AUDIO_PODCAST',
-  embedUrl: m.embedUrl || '',
-  host: m.host || 'Host Halal Channel',
-  narasumber: m.narasumber || '',
-  deskripsi: m.deskripsi || '',
-  statusPublikasi: m.statusPublikasi || 'PUBLISHED',
-  foto: m.foto || 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
-  createdAt: m.createdAt,
-});
-
 /**
  * GET /api/public/wisata
  */
@@ -373,41 +360,6 @@ const getPublicEdukasiById = async (req, res) => {
 };
 
 /**
- * GET /api/public/media
- */
-const getPublicMedia = async (req, res) => {
-  try {
-    const list = await prisma.media.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return res.status(200).json({ success: true, data: list.map(formatMedia) });
-  } catch (error) {
-    console.error('Error getPublicMedia:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memuat episode media.' });
-  }
-};
-
-/**
- * GET /api/public/media/:id
- */
-const getPublicMediaById = async (req, res) => {
-  const { id } = req.params;
-  try {
-    const item = await prisma.media.findUnique({ where: { id } });
-
-    if (!item) {
-      return res.status(404).json({ success: false, message: 'Episode media tidak ditemukan.' });
-    }
-
-    return res.status(200).json({ success: true, data: formatMedia(item) });
-  } catch (error) {
-    console.error('Error getPublicMediaById:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memuat detail episode media.' });
-  }
-};
-
-/**
  * GET /api/search
  * Pencarian lintas konten (wisata, kuliner, resep, edukasi)
  */
@@ -544,7 +496,5 @@ module.exports = {
   getPublicResepById,
   getPublicEdukasi,
   getPublicEdukasiById,
-  getPublicMedia,
-  getPublicMediaById,
   searchAll,
 };

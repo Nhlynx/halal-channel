@@ -36,7 +36,11 @@ const formatEdukasi = (e) => ({
   kategori: e.kategoriEdukasi?.namaKategori || 'Sains Pangan',
   penulis: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
   sumber: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
-  ringkasan: e.ringkasan || (e.isiKonten ? e.isiKonten.slice(0, 180) + '...' : ''),
+  ringkasan:
+    e.ringkasan ||
+    (e.isiKonten
+      ? String(e.isiKonten).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) + '...'
+      : ''),
   isiKonten: e.isiKonten || '',
   statusPublikasi: e.statusPublikasi === 'Published' ? 'PUBLISHED' : 'DRAFT',
   waktuBaca: `${Math.max(3, Math.ceil((e.isiKonten?.length || 500) / 400))} menit`,
@@ -95,19 +99,6 @@ const formatWisata = (w) => ({
   createdAt: w.createdAt,
 });
 
-const formatMedia = (m) => ({
-  id: m.id,
-  judul: m.judul,
-  tipeMedia: m.tipeMedia || 'AUDIO_PODCAST',
-  embedUrl: m.embedUrl || '',
-  host: m.host || 'Host Halal Channel',
-  narasumber: m.narasumber || '',
-  deskripsi: m.deskripsi || '',
-  statusPublikasi: m.statusPublikasi || 'PUBLISHED',
-  foto: m.foto || 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
-  createdAt: m.createdAt,
-});
-
 const formatLog = (l) => ({
   id: l.id,
   waktu: l.createdAt,
@@ -145,12 +136,11 @@ const generateSlug = (text) => {
 // ========================================================
 const getDashboardStats = async (req, res) => {
   try {
-    const [totalArtikel, totalResep, totalKuliner, totalWisata, totalMedia, restos] = await Promise.all([
+    const [totalArtikel, totalResep, totalKuliner, totalWisata, restos] = await Promise.all([
       prisma.edukasi.count(),
       prisma.resep.count(),
       prisma.restoran.count(),
       prisma.wisataHalal.count(),
-      prisma.media.count(),
       prisma.restoran.findMany({ select: { statusVerifikasi: true } }),
     ]);
 
@@ -166,7 +156,6 @@ const getDashboardStats = async (req, res) => {
         totalResep,
         totalKuliner,
         totalWisata,
-        totalMedia,
         statusVerifikasi: {
           draft: draftCount,
           inReview: reviewCount,
@@ -371,7 +360,6 @@ const deleteAdminUser = async (req, res) => {
         await tx.restoran.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
         await tx.wisataHalal.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
         await tx.pengaturanKonten.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
-        await tx.media.updateMany({ where: { adminId: id }, data: { adminId: fallbackAdminId } });
       }
       await tx.logAktivitasAdmin.deleteMany({ where: { adminId: id } });
       await tx.user.delete({ where: { id } });
@@ -753,7 +741,11 @@ const createEdukasi = async (req, res) => {
         judul: judul.trim(),
         slug,
         penulis: sumberValue || 'Tim Halal Channel',
-        ringkasan: ringkasan || (isiKonten ? isiKonten.slice(0, 180) + '...' : ''),
+        ringkasan:
+          ringkasan ||
+          (isiKonten
+            ? String(isiKonten).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) + '...'
+            : ''),
         isiKonten: isiKonten || '',
         statusPublikasi: pubStatus,
         foto: foto || 'https://images.unsplash.com/photo-1532094349884-543559c3661a?w=800&q=80',
@@ -1332,159 +1324,6 @@ const deleteWisata = async (req, res) => {
   }
 };
 
-// ========================================================
-// 8. CRUD MEDIA PODCAST & VIDEO SHORTS
-// ========================================================
-const getMedia = async (req, res) => {
-  try {
-    const { tipe } = req.query;
-    const where = {};
-    if (tipe && tipe !== 'ALL') {
-      where.tipeMedia = tipe;
-    }
-
-    const list = await prisma.media.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return res.status(200).json({ success: true, data: list.map(formatMedia) });
-  } catch (error) {
-    console.error('Error getMedia:', error);
-    return res.status(500).json({ success: false, message: 'Gagal mengambil data media.' });
-  }
-};
-
-const createMedia = async (req, res) => {
-  try {
-    const {
-      judul,
-      tipeMedia = 'AUDIO_PODCAST',
-      embedUrl,
-      host = 'Host Halal Channel',
-      narasumber,
-      deskripsi,
-      statusPublikasi = 'PUBLISHED',
-      foto,
-    } = req.body;
-
-    if (!judul || !judul.trim()) {
-      return res.status(400).json({ success: false, message: 'Judul program media wajib diisi.' });
-    }
-
-    const adminId = await getDefaultAdminId(req);
-
-    const created = await prisma.media.create({
-      data: {
-        adminId,
-        judul: judul.trim(),
-        tipeMedia,
-        embedUrl: embedUrl || '',
-        host: host || 'Host Halal Channel',
-        narasumber: narasumber || '',
-        deskripsi: deskripsi || '',
-        statusPublikasi: statusPublikasi || 'PUBLISHED',
-        foto: foto || 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
-      },
-    });
-
-    await prisma.logAktivitasAdmin.create({
-      data: {
-        adminId,
-        aksi: 'Create',
-        modulTarget: 'MEDIA',
-        keterangan: `Menambahkan program media baru '${judul.trim()}'`,
-      },
-    }).catch(() => {});
-
-    return res.status(201).json({
-      success: true,
-      message: 'Episode media berhasil ditambahkan.',
-      data: formatMedia(created),
-    });
-  } catch (error) {
-    console.error('Error createMedia:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menambahkan episode media ke database.' });
-  }
-};
-
-const updateMedia = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { judul, tipeMedia, embedUrl, host, narasumber, deskripsi, statusPublikasi, foto } = req.body;
-
-    const existing = await prisma.media.findUnique({ where: { id } });
-    if (!existing) {
-      return res.status(404).json({ success: false, message: 'Episode media tidak ditemukan.' });
-    }
-
-    const updateData = {};
-    if (judul) updateData.judul = judul.trim();
-    if (tipeMedia) updateData.tipeMedia = tipeMedia;
-    if (embedUrl !== undefined) updateData.embedUrl = embedUrl;
-    if (host !== undefined) updateData.host = host;
-    if (narasumber !== undefined) updateData.narasumber = narasumber;
-    if (deskripsi !== undefined) updateData.deskripsi = deskripsi;
-    if (statusPublikasi) updateData.statusPublikasi = statusPublikasi;
-    if (foto) updateData.foto = foto;
-
-    const updated = await prisma.media.update({
-      where: { id },
-      data: updateData,
-    });
-
-    const adminId = await getDefaultAdminId(req);
-    if (adminId) {
-      await prisma.logAktivitasAdmin.create({
-        data: {
-          adminId,
-          aksi: 'Update',
-          modulTarget: 'MEDIA',
-          keterangan: `Memperbarui episode media '${existing.judul}'`,
-        },
-      }).catch(() => {});
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Episode media berhasil diperbarui.',
-      data: formatMedia(updated),
-    });
-  } catch (error) {
-    console.error('Error updateMedia:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memperbarui episode media.' });
-  }
-};
-
-const deleteMedia = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const existing = await prisma.media.findUnique({ where: { id } });
-    if (!existing) {
-      return res.status(404).json({ success: false, message: 'Episode media tidak ditemukan.' });
-    }
-
-    await prisma.media.delete({ where: { id } });
-
-    const adminId = await getDefaultAdminId(req);
-    if (adminId) {
-      await prisma.logAktivitasAdmin.create({
-        data: {
-          adminId,
-          aksi: 'Delete',
-          modulTarget: 'MEDIA',
-          keterangan: `Menghapus episode media '${existing.judul}'`,
-        },
-      }).catch(() => {});
-    }
-
-    return res.status(200).json({ success: true, message: 'Episode media berhasil dihapus.' });
-  } catch (error) {
-    console.error('Error deleteMedia:', error);
-    return res.status(500).json({ success: false, message: 'Gagal menghapus episode media.' });
-  }
-};
-
 module.exports = {
   getDashboardStats,
   getLogs,
@@ -1508,8 +1347,4 @@ module.exports = {
   createWisata,
   updateWisata,
   deleteWisata,
-  getMedia,
-  createMedia,
-  updateMedia,
-  deleteMedia,
 };

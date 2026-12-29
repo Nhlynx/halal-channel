@@ -1,0 +1,567 @@
+/* ==========================================================================
+   Halal Channel — Editorial Admin Design System
+   Scoped to .admin-shell agar halaman publik tetap memakai gaya aslinya.
+   Prinsip: permukaan datar, garis tipis, tipografi jelas, aksen tunggal,
+   tanpa gradien dekoratif / blur blob / sudut berlebihan.
+   ========================================================================== */
+
+.admin-shell {
+  --admin-bg: #f5f3ee;
+  --admin-surface: #ffffff;
+  --admin-surface-alt: #faf9f6;
+  --admin-ink: #18211c;
+  --admin-muted: #6c776f;
+  --admin-line: #e3e0d7;
+  --admin-line-strong: #d2cec3;
+  --admin-accent: #155c47;
+  --admin-accent-hover: #0f4736;
+  --admin-accent-soft: #e7f0ec;
+  --admin-gold: #9b7a3c;
+  --admin-danger: #b43838;
+  --admin-radius: 8px;
+  --admin-radius-sm: 6px;
+
+  background-color: var(--admin-bg);
+  color: var(--admin-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.admin-shell.dark,
+.dark .admin-shell {
+  --admin-bg: #101714;
+  --admin-surface: #17211c;
+  --admin-surface-alt: #1c2822;
+  --admin-ink: #ecebe5;
+  --admin-muted: #9aa9a0;
+  --admin-line: #2a3831;
+  --admin-line-strong: #3a4c43;
+  --admin-accent: #58b492;
+  --admin-accent-hover: #74c7a8;
+  --admin-accent-soft: #1e352c;
+  --admin-gold: #d6b978;
+  --admin-danger: #f08a8a;
+}
+
+.admin-shell .font-editorial {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+/* --- Normalisasi radius & bayangan daisyUI yang berlebihan --- */
+.admin-shell .rounded-3xl { border-radius: var(--admin-radius) !important; }
+.admin-shell .rounded-2xl { border-radius: var(--admin-radius) !important; }
+.admin-shell .rounded-xl { border-radius: var(--admin-radius-sm) !important; }
+.admin-shell .rounded-lg { border-radius: var(--admin-radius-sm) !important; }
+
+.admin-shell .shadow-xs,
+.admin-shell .shadow-sm,
+.admin-shell .shadow-md,
+.admin-shell .shadow-lg,
+.admin-shell .shadow-xl,
+.admin-shell .shadow-2xl,
+.admin-shell .shadow-inner {
+  box-shadow: none !important;
+}
+
+.admin-shell .bg-gradient-to-br,
+.admin-shell .bg-gradient-to-r {
+  background-image: none !important;
+}
+
+.admin-shell .card,
+.admin-shell .card-bordered {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius) !important;
+  color: var(--admin-ink);
+}
+
+.admin-shell .btn {
+  border-radius: var(--admin-radius-sm) !important;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 1px solid transparent;
+  min-height: 38px;
+  height: auto;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+.admin-shell .btn-ghost {
+  color: var(--admin-muted);
+}
+.admin-shell .btn-ghost:hover {
+  background: var(--admin-surface-alt);
+  color: var(--admin-ink);
+}
+
+.admin-shell .input,
+.admin-shell .select,
+.admin-shell .textarea {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line-strong);
+  border-radius: var(--admin-radius-sm) !important;
+  color: var(--admin-ink);
+  min-height: 40px;
+  height: auto;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+  box-shadow: none;
+}
+
+.admin-shell .input:focus,
+.admin-shell .select:focus,
+.admin-shell .textarea:focus {
+  border-color: var(--admin-accent);
+  outline: 2px solid color-mix(in srgb, var(--admin-accent) 14%, transparent);
+  outline-offset: 0;
+}
+
+.admin-shell .badge {
+  border-radius: 4px !important;
+  border: 1px solid var(--admin-line);
+  background: var(--admin-surface-alt);
+  color: var(--admin-muted);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.admin-shell .table {
+  color: var(--admin-ink);
+  font-size: 0.8125rem;
+}
+.admin-shell .table thead th {
+  background: var(--admin-surface-alt);
+  border-bottom: 1px solid var(--admin-line);
+  color: var(--admin-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+.admin-shell .table tbody td {
+  border-bottom: 1px solid var(--admin-line);
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+}
+.admin-shell .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-shell .table-zebra tbody tr:nth-child(even) {
+  background: var(--admin-surface-alt);
+}
+.admin-shell .table tbody tr:hover {
+  background: color-mix(in srgb, var(--admin-accent) 5%, var(--admin-surface));
+}
+
+/* --- Tipografi & komponen khas admin baru --- */
+.admin-shell .admin-title {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--admin-ink);
+}
+
+.admin-shell .admin-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-accent);
+}
+
+.admin-shell .admin-muted {
+  color: var(--admin-muted);
+}
+
+.admin-shell .admin-panel {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+}
+
+.admin-shell .admin-divider {
+  border-color: var(--admin-line);
+}
+
+.admin-shell .admin-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--admin-radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.admin-shell .admin-kpi:hover {
+  border-color: var(--admin-accent);
+  background: var(--admin-surface-alt);
+}
+.admin-shell .admin-kpi-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+}
+.admin-shell .admin-kpi-value {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  font-weight: 600;
+  color: var(--admin-ink);
+}
+.admin-shell .admin-kpi-foot {
+  font-size: 0.75rem;
+  color: var(--admin-muted);
+}
+
+.admin-shell .admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.admin-shell .admin-pill::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.admin-pill--published,
+.admin-pill--verified {
+  color: var(--admin-accent);
+  background: var(--admin-accent-soft);
+  border-color: color-mix(in srgb, var(--admin-accent) 22%, transparent);
+}
+.admin-pill--draft {
+  color: var(--admin-muted);
+  background: var(--admin-surface-alt);
+  border-color: var(--admin-line);
+}
+.admin-pill--review {
+  color: var(--admin-gold);
+  background: color-mix(in srgb, var(--admin-gold) 12%, transparent);
+  border-color: color-mix(in srgb, var(--admin-gold) 25%, transparent);
+}
+.admin-pill--danger {
+  color: var(--admin-danger);
+  background: color-mix(in srgb, var(--admin-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--admin-danger) 25%, transparent);
+}
+
+/* --- Form fields & panel editor --- */
+.admin-field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--admin-ink);
+  margin-bottom: 0.4rem;
+}
+.admin-field-hint {
+  margin-top: 0.35rem;
+  font-size: 0.6875rem;
+  color: var(--admin-muted);
+}
+.admin-field-required {
+  color: var(--admin-danger);
+  margin-left: 0.15rem;
+}
+
+.admin-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 14, 11, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.admin-editor-panel {
+  width: min(1120px, 100%);
+  height: min(850px, 100%);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-editor-header {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--admin-line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.admin-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-editor-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.admin-editor-nav {
+  width: 238px;
+  flex-shrink: 0;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--admin-line);
+  background: var(--admin-surface-alt);
+  overflow-y: auto;
+}
+.admin-editor-nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--admin-radius-sm);
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--admin-muted);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.admin-editor-nav button:hover {
+  color: var(--admin-ink);
+}
+.admin-editor-nav button[data-active='true'] {
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  border-color: var(--admin-line);
+}
+.admin-editor-nav button[data-active='true'] .admin-step-num {
+  background: var(--admin-accent);
+  color: #fff;
+}
+.admin-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--admin-line);
+  color: var(--admin-muted);
+  flex-shrink: 0;
+}
+
+.admin-editor-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 2rem 2.5rem 2.75rem;
+}
+
+.admin-editor-content > section {
+  width: min(100%, 820px);
+  margin: 0 auto;
+}
+
+.admin-editor-footer {
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--admin-line);
+  background: var(--admin-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+/* Tombol aksi tabel: jangan bergantung pada warna ikon default daisyUI. */
+.admin-shell .admin-action-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 7px !important;
+  background: var(--admin-surface) !important;
+  color: var(--admin-muted) !important;
+  line-height: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease,
+    transform 0.15s ease;
+}
+.admin-shell .admin-action-button svg {
+  display: block;
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px;
+  stroke-width: 2;
+}
+.admin-shell .admin-action-button:hover {
+  transform: translateY(-1px);
+  background: var(--admin-surface-alt) !important;
+  color: var(--admin-ink) !important;
+  border-color: var(--admin-line-strong) !important;
+}
+.admin-shell .admin-action-button--edit:hover {
+  color: var(--admin-accent) !important;
+  border-color: color-mix(in srgb, var(--admin-accent) 50%, var(--admin-line)) !important;
+  background: var(--admin-accent-soft) !important;
+}
+.admin-shell .admin-action-button--delete:hover {
+  color: var(--admin-danger) !important;
+  border-color: color-mix(in srgb, var(--admin-danger) 50%, var(--admin-line)) !important;
+  background: color-mix(in srgb, var(--admin-danger) 10%, var(--admin-surface)) !important;
+}
+
+/* --- Quill Rich Text Editor --- */
+.admin-quill .ql-toolbar.ql-snow {
+  border: 1px solid var(--admin-line-strong);
+  border-bottom: 0;
+  border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+  background: var(--admin-surface-alt);
+  padding: 0.5rem 0.65rem;
+  font-family: inherit;
+}
+.admin-quill .ql-container.ql-snow {
+  border: 1px solid var(--admin-line-strong);
+  border-top: 0;
+  border-radius: 0 0 var(--admin-radius-sm) var(--admin-radius-sm);
+  background: var(--admin-surface);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--admin-ink);
+}
+.admin-quill .ql-editor {
+  padding: 1rem 1.15rem;
+  min-height: 220px;
+}
+.admin-quill .ql-editor.ql-blank::before {
+  color: var(--admin-muted);
+  font-style: normal;
+}
+.admin-quill .ql-snow .ql-stroke {
+  stroke: var(--admin-muted);
+}
+.admin-quill .ql-snow .ql-fill {
+  fill: var(--admin-muted);
+}
+.admin-quill .ql-snow .ql-picker {
+  color: var(--admin-muted);
+}
+.admin-quill .ql-snow .ql-picker-options {
+  background: var(--admin-surface);
+  border-color: var(--admin-line);
+  border-radius: var(--admin-radius-sm);
+}
+.admin-quill .ql-snow .ql-picker-item:hover {
+  color: var(--admin-ink);
+}
+.admin-quill .ql-editor h1,
+.admin-quill .ql-editor h2,
+.admin-quill .ql-editor h3 {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-weight: 600;
+  margin: 0.6em 0 0.35em;
+}
+.admin-quill .ql-editor h1 { font-size: 1.65em; }
+.admin-quill .ql-editor h2 { font-size: 1.35em; }
+.admin-quill .ql-editor h3 { font-size: 1.15em; }
+.admin-quill .ql-editor p { margin: 0 0 0.7em; }
+.admin-quill .ql-editor a { color: var(--admin-accent); text-decoration: underline; }
+.admin-quill .ql-editor blockquote {
+  border-left: 3px solid var(--admin-accent);
+  padding-left: 0.9rem;
+  color: var(--admin-muted);
+  margin: 0.7em 0;
+}
+
+/* Konten HTML yang ditampilkan di halaman publik */
+.rich-content {
+  line-height: 1.8;
+  color: inherit;
+}
+.rich-content p { margin: 0 0 1rem; }
+.rich-content p:last-child { margin-bottom: 0; }
+.rich-content h1,
+.rich-content h2,
+.rich-content h3 {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 1.4em 0 0.5em;
+}
+.rich-content h1 { font-size: 1.75em; }
+.rich-content h2 { font-size: 1.4em; }
+.rich-content h3 { font-size: 1.15em; }
+.rich-content ul,
+.rich-content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+.rich-content ul { list-style: disc; }
+.rich-content ol { list-style: decimal; }
+.rich-content li { margin-bottom: 0.35rem; }
+.rich-content a { color: #155c47; text-decoration: underline; }
+.rich-content blockquote {
+  border-left: 3px solid #155c47;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  opacity: 0.85;
+}
+.dark .rich-content a { color: #dec684; }
+.dark .rich-content blockquote { border-left-color: #dec684; }
+
+@media (max-width: 768px) {
+  .admin-editor-backdrop { padding: 0; }
+  .admin-editor-panel {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .admin-editor-nav {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--admin-line);
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.6rem 0.85rem;
+    overflow-x: auto;
+  }
+  .admin-editor-nav button { width: auto; flex-shrink: 0; }
+  .admin-editor-main { flex-direction: column; }
+  .admin-editor-content { padding: 1.25rem 1rem 2rem; }
+  .admin-editor-header { padding: 1rem 1.15rem; }
+  .admin-editor-footer { padding: 0.75rem 1rem; }
+}

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Link, useNavigate, NavLink } from 'react-router-dom';
 import {
   Menu, X, LogIn, ChevronDown, Sun, Moon, Search,
-  MapPin, Utensils, Flame, BookOpen, Mic2, Compass,
+  MapPin, Utensils, Flame, BookOpen, Compass,
   Phone, Mail,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -21,7 +21,6 @@ const NAV_LINKS = [
   { label: 'Kuliner Korea', to: '/kuliner', icon: Utensils },
   { label: 'Resep', to: '/resep', icon: Flame },
   { label: 'Artikel', to: '/artikel', icon: BookOpen },
-  { label: 'Podcast', to: '/podcast', icon: Mic2 },
 ];
 
 /* ── NAVBAR ───────────────────────────────────────────────── */

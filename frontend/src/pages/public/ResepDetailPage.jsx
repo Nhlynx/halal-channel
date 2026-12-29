@@ -14,6 +14,7 @@ import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, ResepCard } from '../../components/ui/ContentCard';
 import FavoritButton from '../../components/engagement/FavoritButton';
 import KomentarSection from '../../components/engagement/KomentarSection';
+import RichTextDisplay from '../../components/admin/RichTextDisplay';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -111,9 +112,7 @@ const ResepDetailPage = () => {
               </h1>
 
               {item.deskripsi && (
-                <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-                  {item.deskripsi}
-                </p>
+                <RichTextDisplay content={item.deskripsi} className="text-slate-600 dark:text-slate-300 text-base" />
               )}
 
               {/* Quick Stats */}
@@ -198,9 +197,10 @@ const ResepDetailPage = () => {
                         <span className="w-8 h-8 rounded-full bg-[#1b6a54] text-white font-black text-sm flex items-center justify-center flex-shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
-                        <p className="text-slate-700 dark:text-slate-200 text-base leading-relaxed pt-1">
-                          {step}
-                        </p>
+                        <RichTextDisplay
+                          content={step}
+                          className="text-slate-700 dark:text-slate-200 text-base pt-1"
+                        />
                       </li>
                     ))}
                   </ol>

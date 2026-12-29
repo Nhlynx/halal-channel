@@ -15,6 +15,7 @@ import { ImgWithFallback, WisataCard } from '../../components/ui/ContentCard';
 import DirectoryMap from '../../components/ui/DirectoryMap';
 import FavoritButton from '../../components/engagement/FavoritButton';
 import usePublicData from '../../hooks/usePublicData';
+import RichTextDisplay from '../../components/admin/RichTextDisplay';
 import {
   useDetailFetch,
   DetailSkeleton,
@@ -104,8 +105,12 @@ const WisataDetailPage = () => {
                 <Compass className="w-5 h-5 text-[#1b6a54] dark:text-[#dec684]" />
                 Tentang Destinasi
               </h2>
-              <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed text-base whitespace-pre-line">
-                {item.deskripsi || 'Belum ada deskripsi mendetail untuk destinasi ini.'}
+              <div className="text-slate-700 dark:text-slate-200 leading-relaxed text-base">
+                {item.deskripsi ? (
+                  <RichTextDisplay content={item.deskripsi} />
+                ) : (
+                  'Belum ada deskripsi mendetail untuk destinasi ini.'
+                )}
               </div>
             </div>
 

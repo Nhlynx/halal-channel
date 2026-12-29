@@ -13,9 +13,16 @@ const verifyToken = (req, res, next) => {
     });
   }
 
+  if (!process.env.JWT_SECRET) {
+    console.error('[verifyToken] JWT_SECRET belum dikonfigurasi di environment.');
+    return res.status(500).json({
+      success: false,
+      message: 'Konfigurasi autentikasi server belum lengkap.',
+    });
+  }
+
   try {
-    const secretKey = process.env.JWT_SECRET || 'secret_key_rpnn_halal_2026';
-    const decoded = jwt.verify(token, secretKey);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = {
       ...decoded,
       namaRole: decoded.roleName || decoded.namaRole || '',

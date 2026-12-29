@@ -122,7 +122,6 @@ const AdminLogs = () => {
                 <option value="ARTIKEL_EDUKASI">ARTIKEL_EDUKASI</option>
                 <option value="RESEP_HALAL">RESEP_HALAL</option>
                 <option value="WISATA">WISATA</option>
-                <option value="MEDIA">MEDIA</option>
                 <option value="USER">USER</option>
               </select>
 

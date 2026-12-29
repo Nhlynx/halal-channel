@@ -5,7 +5,6 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -16,7 +15,7 @@ generator client {
 
 model Role {
   id        String   @id @default(uuid()) @db.Char(36)
-  namaRole  String   @map("nama_role") @db.VarChar(50)
+  namaRole  String   @unique @map("nama_role") @db.VarChar(50)
   deskripsi String?  @db.Text
   users     User[]
 
@@ -29,9 +28,14 @@ model User {
   namaLengkap   String   @map("nama_lengkap") @db.VarChar(100)
   email         String   @unique @db.VarChar(100)
   password      String   @db.VarChar(255)
-  fotoProfil    String?  @map("foto_profil") @db.LongText
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  fotoProfil          String?   @map("foto_profil") @db.LongText
+  isDummy             Boolean   @default(false) @map("is_dummy")
+  resetTokenHash      String?   @map("reset_token_hash") @db.VarChar(255)
+  resetTokenExpires   DateTime? @map("reset_token_expires")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
   role                Role                 @relation(fields: [roleId], references: [id])
   edukasi             Edukasi[]
@@ -43,8 +47,8 @@ model User {
   favorit             Favorit[]
   pengaturanKonten    PengaturanKonten[]
   logAktivitasAdmin   LogAktivitasAdmin[]
-  media               Media[]
 
+  @@index([resetTokenHash])
   @@map("users")
 }
 
@@ -333,22 +337,4 @@ model LogAktivitasAdmin {
   admin User @relation(fields: [adminId], references: [id])
 
   @@map("log_aktivitas_admin")
-}
-
-model Media {
-  id              String   @id @default(uuid()) @db.Char(36)
-  adminId         String?  @map("admin_id") @db.Char(36)
-  judul           String   @db.VarChar(255)
-  tipeMedia       String   @map("tipe_media") @db.VarChar(50)
-  embedUrl        String?  @map("embed_url") @db.VarChar(255)
-  host            String?  @db.VarChar(100)
-  narasumber      String?  @db.VarChar(150)
-  deskripsi       String?  @db.Text
-  statusPublikasi String   @default("PUBLISHED") @map("status_publikasi") @db.VarChar(50)
-  foto            String?  @db.LongText
-  createdAt       DateTime @default(now()) @map("created_at")
-
-  admin User? @relation(fields: [adminId], references: [id])
-
-  @@map("media")
 }

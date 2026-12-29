@@ -400,39 +400,6 @@ const mockWisata = [
   },
 ];
 
-const mockMedia = [
-  {
-    judul: 'Podcast Halal Insight Ep. 01: Mengupas Titik Kritis Daging Impor',
-    tipeMedia: 'AUDIO_PODCAST',
-    embedUrl: 'https://open.spotify.com/episode/sample',
-    host: 'Ahmad Faiz',
-    narasumber: 'Prof. Bambang (LPPOM Halal Auditor)',
-    deskripsi: 'Dialog santai model Escape membahas seluk beluk audit rumah potong hewan luar negeri dan apa yang perlu konsumen tahu.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80',
-  },
-  {
-    judul: 'Shorts: 3 Ciri Restoran Korea yang Menggunakan Bumbu Halal Bersertifikat',
-    tipeMedia: 'VIDEO_SHORTS',
-    embedUrl: 'https://youtube.com/shorts/sample',
-    host: 'Dian Laksmi',
-    narasumber: 'Chef Hana (Halal Korean Culinary)',
-    deskripsi: 'Tips cepat 60 detik membedakan gochujang halal bersertifikasi BPJPH dari produk yang belum tersertifikasi.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800&q=80',
-  },
-  {
-    judul: 'Podcast Ep. 02: Resep Ramadhan — Masakan Korea Halal untuk Sahur & Iftar',
-    tipeMedia: 'AUDIO_PODCAST',
-    embedUrl: 'https://open.spotify.com/episode/sample2',
-    host: 'Ahmad Faiz',
-    narasumber: 'Chef Sari Nurul (Korean Halal Cook)',
-    deskripsi: 'Inspirasi menu sahur dan buka puasa dengan masakan Korea halal yang praktis, bergizi, dan lezat.',
-    statusPublikasi: 'PUBLISHED',
-    foto: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=800&q=80',
-  },
-];
-
 const mockLogs = [
   {
     aksi: 'Create',
@@ -484,26 +451,43 @@ async function main() {
   const hashedPassword = await bcrypt.hash('admin123', 10);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@rpnn.depok.go.id' },
-    update: {},
+    update: { isDummy: true },
     create: {
       namaLengkap: 'Admin Halal Channel',
       email: 'admin@rpnn.depok.go.id',
       password: hashedPassword,
       roleId: roleAdmin.id,
+      isDummy: true,
     },
   });
 
   const hashedPasswordUser = await bcrypt.hash('user123', 10);
   await prisma.user.upsert({
     where: { email: 'user@halalchannel.id' },
-    update: {},
+    update: { isDummy: true },
     create: {
       namaLengkap: 'User Halal Channel',
       email: 'user@halalchannel.id',
       password: hashedPasswordUser,
       roleId: roleUser.id,
+      isDummy: true,
     },
   });
+
+  // Seed konten demo hanya pada database yang benar-benar masih kosong.
+  // Dengan begitu, `prisma db seed` tidak menghidupkan kembali konten yang
+  // sengaja dihapus oleh admin pada database yang sudah berjalan.
+  const [restoranCount, edukasiCount, resepCount, wisataCount] = await Promise.all([
+    prisma.restoran.count(),
+    prisma.edukasi.count(),
+    prisma.resep.count(),
+    prisma.wisataHalal.count(),
+  ]);
+  const hasExistingContent = restoranCount + edukasiCount + resepCount + wisataCount > 0;
+  const seedDemoContent = process.env.SEED_DEMO_CONTENT === 'true' || !hasExistingContent;
+  if (!seedDemoContent) {
+    console.log('ℹ Konten demo dilewati: database sudah memiliki konten. Data yang dihapus tidak akan dibuat ulang.');
+  }
 
   // 3. Kategori Kuliner
   const kategoriKulinerMap = {};
@@ -522,7 +506,7 @@ async function main() {
   }
 
   // 4. Restoran / Kuliner
-  for (const k of mockKuliner) {
+  if (seedDemoContent) for (const k of mockKuliner) {
     const existing = await prisma.restoran.findFirst({ where: { namaRestoran: k.namaRestoran } });
     const catId = kategoriKulinerMap[k.kategoriKuliner] || Object.values(kategoriKulinerMap)[0];
     
@@ -551,7 +535,7 @@ async function main() {
       });
     }
   }
-  console.log('✓ Restoran / Kuliner seeded');
+  console.log(seedDemoContent ? '✓ Restoran / Kuliner seeded' : '✓ Restoran / Kuliner dipertahankan');
 
   // 5. Kategori Edukasi
   const kategoriEdukasiMap = {};
@@ -575,7 +559,7 @@ async function main() {
   }
 
   // 6. Edukasi
-  for (const a of mockArtikel) {
+  if (seedDemoContent) for (const a of mockArtikel) {
     const existing = await prisma.edukasi.findFirst({ where: { slug: a.slug } });
     const catId = kategoriEdukasiMap[a.kategori] || Object.values(kategoriEdukasiMap)[0];
     if (!existing) {
@@ -594,10 +578,10 @@ async function main() {
       });
     }
   }
-  console.log('✓ Edukasi seeded');
+  console.log(seedDemoContent ? '✓ Edukasi seeded' : '✓ Edukasi dipertahankan');
 
   // 7. Resep
-  for (const r of mockResep) {
+  if (seedDemoContent) for (const r of mockResep) {
     const existing = await prisma.resep.findFirst({ where: { slug: r.slug } });
     if (!existing) {
       const createdResep = await prisma.resep.create({
@@ -639,10 +623,10 @@ async function main() {
       }
     }
   }
-  console.log('✓ Resep seeded');
+  console.log(seedDemoContent ? '✓ Resep seeded' : '✓ Resep dipertahankan');
 
   // 8. Wisata Halal
-  for (const w of mockWisata) {
+  if (seedDemoContent) for (const w of mockWisata) {
     const existing = await prisma.wisataHalal.findFirst({ where: { namaDestinasi: w.namaDestinasi } });
     if (!existing) {
       const createdWisata = await prisma.wisataHalal.create({
@@ -674,28 +658,7 @@ async function main() {
       }
     }
   }
-  console.log('✓ Wisata Halal seeded');
-
-  // 9. Media
-  for (const m of mockMedia) {
-    const existing = await prisma.media.findFirst({ where: { judul: m.judul } });
-    if (!existing) {
-      await prisma.media.create({
-        data: {
-          adminId: admin.id,
-          judul: m.judul,
-          tipeMedia: m.tipeMedia,
-          embedUrl: m.embedUrl,
-          host: m.host,
-          narasumber: m.narasumber,
-          deskripsi: m.deskripsi,
-          statusPublikasi: m.statusPublikasi || 'PUBLISHED',
-          foto: m.foto,
-        },
-      });
-    }
-  }
-  console.log('✓ Media seeded');
+  console.log(seedDemoContent ? '✓ Wisata Halal seeded' : '✓ Wisata Halal dipertahankan');
 
   // 10. Log Aktivitas
   const logCount = await prisma.logAktivitasAdmin.count();

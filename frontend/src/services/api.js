@@ -25,21 +25,12 @@ api.interceptors.request.use(
   }
 );
 
-// Response Interceptor: Menangani respons dan error otentikasi global (401)
+// Response Interceptor: diteruskan ke pemanggil.
+// Penanganan 401 (logout otomatis + redirect /login + notifikasi) dilakukan terpusat
+// di AuthContext agar tidak terjadi pembersihan ganda / race condition.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    // Jika token kedaluwarsa / unauthorized pada route terproteksi (bukan saat request login)
-    if (error.response && error.response.status === 401) {
-      const isLoginRequest = error.config?.url?.includes('/auth/login');
-      if (!isLoginRequest) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        delete api.defaults.headers.common['Authorization'];
-      }
-    }
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 export default api;

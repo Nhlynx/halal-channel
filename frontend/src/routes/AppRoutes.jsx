@@ -1,19 +1,20 @@
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import PageTitleUpdater from '../components/PageTitleUpdater';
 import LoginForm from '../pages/LoginForm';
+import RegisterForm from '../pages/RegisterForm';
+import ForgotPasswordForm from '../pages/ForgotPasswordForm';
+import ResetPasswordForm from '../pages/ResetPasswordForm';
 
 // Halaman Utama & Publik
 import Home from '../pages/Home';
 import ResepPage from '../pages/public/ResepPage';
 import ArtikelPage from '../pages/public/ArtikelPage';
-import PodcastPage from '../pages/public/PodcastPage';
 import KulinerPage from '../pages/public/KulinerPage';
 import WisataPage from '../pages/public/WisataPage';
 import WisataDetailPage from '../pages/public/WisataDetailPage';
 import KulinerDetailPage from '../pages/public/KulinerDetailPage';
 import ResepDetailPage from '../pages/public/ResepDetailPage';
 import ArtikelDetailPage from '../pages/public/ArtikelDetailPage';
-import PodcastDetailPage from '../pages/public/PodcastDetailPage';
 import DirektoriCatalog from '../pages/public/DirektoriCatalog';
 import DirektoriDetail from '../pages/public/DirektoriDetail';
 import FavoritSaya from '../pages/public/FavoritSaya';
@@ -26,26 +27,9 @@ import AdminKuliner from '../pages/admin/AdminKuliner';
 import AdminEdukasi from '../pages/admin/AdminEdukasi';
 import AdminResep from '../pages/admin/AdminResep';
 import AdminWisata from '../pages/admin/AdminWisata';
-import AdminMedia from '../pages/admin/AdminMedia';
 import AdminUsers from '../pages/admin/AdminUsers';
 import AdminLogs from '../pages/admin/AdminLogs';
 import ModerasiKomunitas from '../pages/admin/ModerasiKomunitas';
-
-/** Placeholder Lupa Password */
-const PlaceholderPage = ({ title, description }) => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-    <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
-      <h2 className="text-xl font-bold text-slate-800 mb-2">{title}</h2>
-      <p className="text-sm text-slate-500 mb-6">{description}</p>
-      <Link
-        to="/login"
-        className="inline-flex items-center justify-center px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition"
-      >
-        Kembali ke Login
-      </Link>
-    </div>
-  </div>
-);
 
 const AppRoutes = () => {
   return (
@@ -66,21 +50,12 @@ const AppRoutes = () => {
         <Route path="/resep/:id" element={<ResepDetailPage />} />
         <Route path="/artikel" element={<ArtikelPage />} />
         <Route path="/artikel/:id" element={<ArtikelDetailPage />} />
-        <Route path="/podcast" element={<PodcastPage />} />
-        <Route path="/podcast/:id" element={<PodcastDetailPage />} />
         <Route path="/favorit" element={<FavoritSaya />} />
 
-        {/* Lupa Password */}
-        <Route
-          path="/forgot-password"
-          element={
-            <PlaceholderPage
-              title="Lupa Password"
-              description="Fitur reset password akan diintegrasikan melalui email verifikasi pada Sprint lanjutan."
-            />
-          }
-        />
-        <Route path="/register" element={<Navigate to="/login" replace />} />
+        {/* Lupa Password, Reset Password & Registrasi */}
+        <Route path="/forgot-password" element={<ForgotPasswordForm />} />
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route path="/register" element={<RegisterForm />} />
 
         {/* ── Rute Terproteksi Admin ── */}
         <Route
@@ -97,7 +72,6 @@ const AppRoutes = () => {
           <Route path="resep" element={<AdminResep />} />
           <Route path="kuliner" element={<AdminKuliner />} />
           <Route path="wisata" element={<AdminWisata />} />
-          <Route path="media" element={<AdminMedia />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="moderasi" element={<ModerasiKomunitas />} />
           <Route path="logs" element={<AdminLogs />} />

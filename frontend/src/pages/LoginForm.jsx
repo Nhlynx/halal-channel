@@ -7,6 +7,8 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 import ThemeToggle from '../components/ThemeToggle';
 import logoHalalChannelClean from '../assets/Logo Halal Channel (Clean).png';
 
+const isDemoMode = () => (import.meta.env.VITE_AUTH_MODE || 'api') === 'demo';
+
 const LoginForm = ({ isModal = false, onClose }) => {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
@@ -58,6 +60,8 @@ const LoginForm = ({ isModal = false, onClose }) => {
     if (!password) {
       newErrors.password = 'Password wajib diisi.';
     } else if (password.length < 6) {
+      // Minimum 6 karakter agar akun dummy seeded (mis. user123) tetap bisa login.
+      // Validasi min. 8 karakter untuk pendaftaran/pembaruan ada di RegisterForm & ResetPasswordForm.
       newErrors.password = 'Password wajib diisi minimal 6 karakter.';
     }
 
@@ -77,6 +81,29 @@ const LoginForm = ({ isModal = false, onClose }) => {
     setIsLoading(true);
 
     try {
+      // Mode pratinjau statis tanpa backend: simulasi aman tanpa memanggil server yang mati
+      if (isDemoMode()) {
+        const cleanEmail = email.trim().toLowerCase();
+        const isAdminDemo = cleanEmail === 'admin@rpnn.depok.go.id';
+        login(
+          {
+            id: 'demo-user',
+            namaLengkap: isAdminDemo ? 'Admin Halal Channel (Demo)' : 'User Halal Channel (Demo)',
+            email: cleanEmail,
+            isDummy: true,
+            role: {
+              id: 'demo-role',
+              namaRole: isAdminDemo ? 'Admin' : 'User',
+            },
+          },
+          'demo-token',
+          redirectTarget,
+          rememberMe
+        );
+        if (isModal && onClose) onClose();
+        return;
+      }
+
       // POST ke endpoint /api/auth/login sesuai kontrak SOT
       const response = await api.post('/auth/login', {
         email: email.trim(),
@@ -88,7 +115,7 @@ const LoginForm = ({ isModal = false, onClose }) => {
         const { token, user: userData } = response.data.data;
 
         // Panggil fungsi login dari AuthContext (akan mengarahkan rute otomatis)
-        login(userData, token, redirectTarget);
+        login(userData, token, redirectTarget, rememberMe);
 
         if (isModal && onClose) {
           onClose();
@@ -279,6 +306,19 @@ const LoginForm = ({ isModal = false, onClose }) => {
               </button>
             </div>
           </form>
+
+          {/* Tautan Daftar Akun Baru */}
+          <div className="mt-6 text-center">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Belum punya akun?{' '}
+              <Link
+                to="/register"
+                className="font-bold text-[#1b6a54] dark:text-[#dec684] hover:underline"
+              >
+                Daftar sekarang
+              </Link>
+            </p>
+          </div>
 
           {/* Legal Consent */}
           <div className="mt-8 text-center">

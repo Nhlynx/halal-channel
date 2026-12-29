@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback } from '../../components/ui/ContentCard';
+import RichTextDisplay from '../../components/admin/RichTextDisplay';
 import DirectoryMap from '../../components/ui/DirectoryMap';
 import FavoritButton from '../../components/engagement/FavoritButton';
 import UlasanSection from '../../components/engagement/UlasanSection';
@@ -201,7 +202,11 @@ const DirektoriDetail = () => {
                 ) : (
                   <div className="space-y-3 text-slate-700 dark:text-slate-200 leading-relaxed">
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white">Tentang Destinasi</h2>
-                    <p className="whitespace-pre-line">{item.deskripsi || 'Destinasi ramah Muslim terkurasi.'}</p>
+                    {item.deskripsi ? (
+                      <RichTextDisplay content={item.deskripsi} />
+                    ) : (
+                      <p>Destinasi ramah Muslim terkurasi.</p>
+                    )}
                   </div>
                 )}
               </div>

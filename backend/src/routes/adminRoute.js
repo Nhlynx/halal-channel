@@ -60,10 +60,6 @@ const {
   createWisata,
   updateWisata,
   deleteWisata,
-  getMedia,
-  createMedia,
-  updateMedia,
-  deleteMedia,
 } = require('../controllers/adminController');
 
 const { getModerasiList } = require('../controllers/ulasanController');
@@ -106,12 +102,6 @@ router.get('/wisata', getWisata);
 router.post('/wisata', createWisata);
 router.put('/wisata/:id', updateWisata);
 router.delete('/wisata/:id', deleteWisata);
-
-// CRUD Media Podcast & Shorts
-router.get('/media', getMedia);
-router.post('/media', createMedia);
-router.put('/media/:id', updateMedia);
-router.delete('/media/:id', deleteMedia);
 
 module.exports = router;
 

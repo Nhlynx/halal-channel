@@ -5,6 +5,7 @@ import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback } from '../../components/ui/ContentCard';
 import usePublicData from '../../hooks/usePublicData';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
+import { stripHtml } from '../../utils/richText';
 
 const KATEGORI = ['Semua', 'Olahan Sehat', 'Pangan Lokal / Koro Pedang', 'Bebas Bahan Sintetis', 'Masakan Korea Halal'];
 const KESULITAN = ['Semua', 'Mudah', 'Sedang', 'Sulit'];
@@ -32,7 +33,7 @@ const ResepPage = () => {
         (r) =>
           r.judulResep?.toLowerCase().includes(q) ||
           r.kategoriResep?.toLowerCase().includes(q) ||
-          r.deskripsi?.toLowerCase().includes(q)
+          stripHtml(r.deskripsi).toLowerCase().includes(q)
       );
     }
     if (kategori !== 'Semua') result = result.filter((r) => r.kategoriResep === kategori);
@@ -192,7 +193,7 @@ const ResepPage = () => {
 
                   {item.deskripsi && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {item.deskripsi}
+                      {stripHtml(item.deskripsi)}
                     </p>
                   )}
 

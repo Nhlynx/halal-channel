@@ -6,15 +6,16 @@ import { useLocation } from 'react-router-dom';
  */
 const ROUTE_TITLES = {
   '/': 'Halal Channel',
-  '/login': 'Login Admin',
+  '/login': 'Login Pengguna',
+  '/register': 'Daftar Akun',
   '/forgot-password': 'Lupa Password',
+  '/reset-password': 'Atur Ulang Kata Sandi',
   '/admin': 'Dashboard Admin',
   '/admin/dashboard': 'Dashboard Admin',
   '/admin/edukasi': 'Konten Artikel Edukasi',
   '/admin/resep': 'Resep Halal',
   '/admin/kuliner': 'Kuliner & Resto Korea',
   '/admin/wisata': 'Wisata Halal',
-  '/admin/media': 'Media Podcast & Shorts',
   '/admin/users': 'Kelola Admin',
   '/admin/moderasi': 'Moderasi Komunitas',
   '/admin/logs': 'Audit Log',

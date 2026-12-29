@@ -4,7 +4,8 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, MapPin, Clock, Award, Users, Leaf, ChevronRight } from 'lucide-react';
+import { MapPin, Clock, Award, Users, Leaf, ChevronRight } from 'lucide-react';
+import { stripHtml } from '../../utils/richText';
 
 /** Gambar dengan fallback jika URL rusak */
 export const ImgWithFallback = ({ src, alt, className }) => {
@@ -157,7 +158,7 @@ export const ResepCard = ({ item, linkTo }) => (
         </span>
       </div>
       {item.deskripsi && (
-        <p className="text-xs text-slate-400 line-clamp-2 mt-1">{item.deskripsi}</p>
+        <p className="text-xs text-slate-400 line-clamp-2 mt-1">{stripHtml(item.deskripsi)}</p>
       )}
     </div>
   </Link>

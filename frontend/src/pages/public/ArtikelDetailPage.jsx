@@ -6,6 +6,7 @@ import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback, ArtikelCard } from '../../components/ui/ContentCard';
 import FavoritButton from '../../components/engagement/FavoritButton';
 import KomentarSection from '../../components/engagement/KomentarSection';
+import RichTextDisplay from '../../components/admin/RichTextDisplay';
 import usePublicData from '../../hooks/usePublicData';
 import {
   useDetailFetch,
@@ -39,10 +40,6 @@ const ArtikelDetailPage = () => {
   }
 
   const related = allArticles.filter((a) => a.id !== item.id).slice(0, 3);
-  const paragraphs = (item.isiKonten || '')
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
 
   const handleShare = () => {
     navigator.clipboard?.writeText(window.location.href);
@@ -139,9 +136,9 @@ const ArtikelDetailPage = () => {
 
           {/* Isi Konten Utama */}
           <div className="card bg-white dark:bg-[#14231e] shadow-sm border border-slate-200/80 dark:border-emerald-900/30 p-6 sm:p-10 rounded-2xl">
-            <div className="space-y-5 text-slate-700 dark:text-slate-200 text-base sm:text-lg leading-relaxed">
-              {paragraphs.length > 0 ? (
-                paragraphs.map((para, idx) => <p key={idx}>{para}</p>)
+            <div className="text-slate-700 dark:text-slate-200 text-base sm:text-lg leading-relaxed">
+              {item.isiKonten ? (
+                <RichTextDisplay content={item.isiKonten} />
               ) : (
                 <p className="text-slate-400 italic">Konten artikel belum tersedia.</p>
               )}

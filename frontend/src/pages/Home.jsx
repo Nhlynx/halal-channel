@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Search, MapPin, Utensils, Flame, BookOpen, Mic2, Compass,
+  Search, MapPin, Utensils, Flame, BookOpen, Compass,
   FlaskConical, Leaf, Phone, Mail, ChevronRight, ChevronDown,
-  LogIn, Loader2, AlertCircle, Play, Sun, Moon, Menu, X, Award,
+  LogIn, Loader2, AlertCircle, Sun, Moon, Menu, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -34,7 +34,6 @@ const NAV_LINKS = [
   { label: 'Kuliner Korea', to: '/kuliner', icon: Utensils },
   { label: 'Resep',         to: '/resep',   icon: Flame },
   { label: 'Artikel',       to: '/artikel', icon: BookOpen },
-  { label: 'Podcast',       to: '/podcast', icon: Mic2 },
 ];
 
 /* ── NAVBAR ─────────────────────────────────────────────────
@@ -505,70 +504,6 @@ const ArtikelSection = () => {
   );
 };
 
-/* ── SECTION PODCAST ─────────────────────────────────────────── */
-const PodcastSection = () => {
-  const { data, isLoading } = usePublicData('/public/media');
-
-  return (
-    <section id="podcast" className="py-14 bg-slate-900 dark:bg-[#060e09]">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-10">
-          <span className="badge badge-sm bg-purple-800/60 text-purple-300 border-0 font-bold mb-3">Media & Podcast</span>
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Podcast Kasual Halal Channel</h2>
-          <p className="text-slate-400 mt-2 text-sm max-w-xl mx-auto">
-            Obrolan santai seputar gaya hidup halal, wisata Muslim, dan riset sains pangan
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {isLoading
-            ? Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="card bg-slate-800 overflow-hidden animate-pulse">
-                  <div className="skeleton h-44 w-full rounded-none" />
-                  <div className="card-body gap-3 p-4">
-                    <div className="skeleton h-4 w-3/4 rounded" />
-                    <div className="skeleton h-3 w-1/2 rounded" />
-                  </div>
-                </div>
-              ))
-            : data.slice(0, 3).map((ep) => (
-                <Link
-                  key={ep.id}
-                  to={`/podcast/${ep.id}`}
-                  className="card bg-slate-800 dark:bg-slate-800/60 shadow-2xl overflow-hidden group cursor-pointer hover:-translate-y-1 transition-all duration-200 border border-slate-700/50"
-                >
-                  <figure className="relative h-44 overflow-hidden">
-                    <ImgWithFallback
-                      src={ep.foto}
-                      alt={ep.judul}
-                      className="w-full h-full object-cover brightness-75 group-hover:brightness-90 transition-all duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border-2 border-white/40 group-hover:scale-110 transition-transform">
-                        <Play className="w-6 h-6 text-white fill-white ml-1" />
-                      </div>
-                    </div>
-                    <span className="absolute top-3 left-3 badge badge-sm bg-purple-600 text-white border-0 font-bold">
-                      {ep.tipeMedia === 'AUDIO_PODCAST' ? 'Podcast' : 'Video'}
-                    </span>
-                  </figure>
-                  <div className="card-body px-4 py-3 gap-1.5">
-                    <h3 className="font-bold text-white text-sm leading-snug line-clamp-2">{ep.judul}</h3>
-                    <p className="text-xs text-slate-400 line-clamp-2">{ep.deskripsi}</p>
-                  </div>
-                </Link>
-              ))}
-        </div>
-        <div className="text-center mt-8">
-          <Link to="/podcast" className="btn btn-outline border-purple-500 text-purple-400 hover:bg-purple-600 hover:text-white hover:border-purple-600 rounded-xl gap-2">
-            Lihat Semua Episode <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-};
-
 /* ── FOOTER ─────────────────────────────────────────────────── */
 const Footer = () => (
   <footer className="bg-slate-900 dark:bg-[#030a05] border-t border-slate-800">
@@ -726,7 +661,6 @@ const Home = () => {
           <KulinerSection />
           <ResepSection />
           <ArtikelSection />
-          <PodcastSection />
         </>
       )}
 
