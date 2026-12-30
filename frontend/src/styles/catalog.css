@@ -1,0 +1,153 @@
+/* Public catalog system: each menu keeps its own mood while sharing a
+   predictable editorial frame, filter treatment and responsive rhythm. */
+.catalog-page {
+  isolation: isolate;
+  min-height: 21rem;
+  overflow-x: hidden;
+}
+
+.catalog-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .5;
+  background-image:
+    linear-gradient(120deg, transparent 0 48%, rgba(222, 198, 132, .12) 48% 49%, transparent 49%),
+    radial-gradient(circle at 80% 15%, rgba(255,255,255,.16) 0 1px, transparent 2px);
+  background-size: auto, 24px 24px;
+}
+
+.catalog-page > img {
+  transition: transform 1.2s ease;
+}
+
+.catalog-page:hover > img {
+  transform: scale(1.03);
+}
+
+.catalog-page h1 {
+  text-wrap: balance;
+}
+
+.catalog-content {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.catalog-content > * {
+  min-width: 0;
+}
+
+.catalog-content .card,
+.catalog-content a.card {
+  min-width: 0;
+}
+
+.catalog-content .card-body {
+  min-width: 0;
+}
+
+.catalog-content .join {
+  box-shadow: 0 8px 20px rgba(24, 70, 55, .06);
+}
+
+.catalog-content .skeleton {
+  background: linear-gradient(90deg, #e9eee9 25%, #f6f8f5 37%, #e9eee9 63%);
+  background-size: 400% 100%;
+}
+
+.dark .catalog-content .skeleton {
+  background: linear-gradient(90deg, #182b24 25%, #234137 37%, #182b24 63%);
+  background-size: 400% 100%;
+}
+
+.catalog-page--directory {
+  background-color: #153d32;
+}
+
+.catalog-page--travel {
+  background-color: #163f34;
+}
+
+.catalog-page--food {
+  background-color: #4b3219;
+}
+
+.catalog-page--recipe {
+  background-color: #5d2d18;
+}
+
+.catalog-page--article {
+  background-color: #1d3047;
+}
+
+.catalog-content--directory,
+.catalog-content--travel,
+.catalog-content--food,
+.catalog-content--recipe,
+.catalog-content--article {
+  position: relative;
+}
+
+.catalog-content--directory::before,
+.catalog-content--travel::before,
+.catalog-content--food::before,
+.catalog-content--recipe::before,
+.catalog-content--article::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100%;
+  z-index: -1;
+  content: '';
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.catalog-content--directory::before,
+.catalog-content--travel::before {
+  background: linear-gradient(180deg, rgba(233, 242, 239, .55), transparent 22rem);
+}
+
+.catalog-content--food::before,
+.catalog-content--recipe::before {
+  background: linear-gradient(180deg, rgba(251, 247, 238, .8), transparent 22rem);
+}
+
+.catalog-content--article::before {
+  background: linear-gradient(180deg, rgba(238, 243, 247, .7), transparent 22rem);
+}
+
+.dark .catalog-content--directory::before,
+.dark .catalog-content--travel::before,
+.dark .catalog-content--food::before,
+.dark .catalog-content--recipe::before,
+.dark .catalog-content--article::before {
+  background: linear-gradient(180deg, rgba(15, 25, 21, .8), transparent 22rem);
+}
+
+@media (max-width: 640px) {
+  .catalog-page {
+    min-height: auto;
+  }
+
+  .catalog-page h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .catalog-content {
+    padding-top: 2.25rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .catalog-content .join {
+    width: 100%;
+  }
+
+  .catalog-content .join .btn {
+    flex: 1;
+  }
+}

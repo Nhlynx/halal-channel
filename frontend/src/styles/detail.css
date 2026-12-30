@@ -1,0 +1,145 @@
+/* Shared public detail layout.
+   Content is user-authored, so every detail view must be able to contain
+   long words, pasted tables, images and links without widening the viewport. */
+.public-detail {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.public-detail-container {
+  min-width: 0;
+}
+
+.public-detail .grid > *,
+.public-detail .flex > *,
+.public-detail .card,
+.public-detail figure,
+.public-detail aside {
+  min-width: 0;
+}
+
+.public-detail .rich-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.85;
+}
+
+.public-detail .rich-content > * {
+  max-width: 100%;
+}
+
+.public-detail .rich-content p,
+.public-detail .rich-content li,
+.public-detail .rich-content blockquote {
+  overflow-wrap: anywhere;
+}
+
+.public-detail .rich-content img,
+.public-detail .rich-content video,
+.public-detail .rich-content iframe {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.public-detail .rich-content iframe {
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  border-radius: .75rem;
+}
+
+.public-detail .rich-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.public-detail .rich-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  white-space: normal;
+}
+
+.public-detail .rich-content thead,
+.public-detail .rich-content tbody,
+.public-detail .rich-content tr {
+  width: 100%;
+}
+
+.public-detail .rich-content th,
+.public-detail .rich-content td {
+  min-width: 7rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.public-detail .rich-content h1,
+.public-detail .rich-content h2,
+.public-detail .rich-content h3 {
+  color: inherit;
+  text-wrap: balance;
+}
+
+.public-detail--article {
+  background-image: radial-gradient(circle at 8% 4%, rgba(160, 129, 69, .09), transparent 24rem);
+}
+
+.public-detail--article header {
+  max-width: 46rem;
+}
+
+.public-detail--article > .public-detail-container > .card {
+  box-shadow: 0 18px 45px rgba(24, 70, 55, .08);
+}
+
+.public-detail--resep .card,
+.public-detail--kuliner .card,
+.public-detail--direktori .card {
+  box-shadow: 0 14px 34px rgba(24, 70, 55, .07);
+}
+
+.public-detail--resep .ql-editor,
+.public-detail--kuliner .ql-editor,
+.public-detail--direktori .ql-editor {
+  min-width: 0;
+}
+
+.public-detail-body {
+  width: min(100%, 1280px);
+}
+
+@media (max-width: 767px) {
+  .public-detail {
+    overflow-x: clip;
+  }
+
+  .public-detail .rich-content {
+    font-size: .98rem;
+    line-height: 1.75;
+  }
+
+  .public-detail .rich-content table {
+    font-size: .84rem;
+  }
+
+  .public-detail .rich-content th,
+  .public-detail .rich-content td {
+    min-width: 6rem;
+    padding: .5rem;
+  }
+
+  .public-detail--article .card,
+  .public-detail--resep .card,
+  .public-detail--kuliner .card,
+  .public-detail--direktori .card {
+    border-radius: 1rem;
+  }
+}

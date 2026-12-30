@@ -159,7 +159,7 @@ const DirektoriCatalog = ({ defaultTab = 'kuliner' }) => {
   return (
     <PublicLayout>
       {/* Hero Banner Direktori Terpadu dengan Background Gambar */}
-      <section className="relative py-16 sm:py-20 px-4 overflow-hidden">
+      <section className="catalog-page catalog-page--directory relative py-16 sm:py-20 px-4 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=1600&q=80"
           alt="Direktori Halal"
@@ -223,7 +223,7 @@ const DirektoriCatalog = ({ defaultTab = 'kuliner' }) => {
       </section>
 
       {/* Panel Pencarian & Filter Multi-Kriteria */}
-      <section className="max-w-7xl mx-auto px-4 -mt-6 relative z-20">
+      <section className="catalog-content catalog-content--directory max-w-7xl mx-auto px-4 -mt-6 relative z-20">
         <div className="card bg-white dark:bg-[#14231e] shadow-xl border border-[#e8dfcf] dark:border-[#223831] rounded-2xl p-4 sm:p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
             {/* Search input */}
@@ -304,7 +304,7 @@ const DirektoriCatalog = ({ defaultTab = 'kuliner' }) => {
       </section>
 
       {/* Hasil & Toolbar */}
-      <section className="max-w-7xl mx-auto px-4 py-10">
+      <section className="catalog-content catalog-content--directory max-w-7xl mx-auto px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
             Menampilkan{' '}

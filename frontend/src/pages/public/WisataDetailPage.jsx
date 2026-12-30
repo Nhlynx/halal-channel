@@ -55,7 +55,7 @@ const WisataDetailPage = () => {
   return (
     <PublicLayout>
       {/* Hero Banner Full-Bleed */}
-      <section className="relative h-72 sm:h-[420px] overflow-hidden bg-slate-900">
+      <section className="public-detail public-detail--wisata relative h-72 sm:h-[420px] overflow-hidden bg-slate-900">
         <ImgWithFallback
           src={item.foto || item.fotoDestinasi}
           alt={item.namaDestinasi}
@@ -96,7 +96,7 @@ const WisataDetailPage = () => {
       </section>
 
       {/* Body 2 Kolom */}
-      <section className="max-w-7xl mx-auto px-4 py-10">
+      <section className="public-detail public-detail--wisata public-detail-body max-w-7xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Kolom Kiri: Deskripsi & Fasilitas Halal */}
           <div className="lg:col-span-2 space-y-8">

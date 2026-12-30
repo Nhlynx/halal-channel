@@ -48,8 +48,8 @@ const ArtikelDetailPage = () => {
 
   return (
     <PublicLayout>
-      <article className="bg-[#f9f6ef]/40 dark:bg-[#0b1410] py-8 sm:py-12">
-        <div className="max-w-4xl mx-auto px-4">
+      <article className="public-detail public-detail--article bg-[#f9f6ef]/40 dark:bg-[#0b1410] py-8 sm:py-12">
+        <div className="public-detail-container max-w-4xl mx-auto px-4">
           <DetailBreadcrumb
             parentTo="/artikel"
             parentLabel="Artikel & Edukasi"

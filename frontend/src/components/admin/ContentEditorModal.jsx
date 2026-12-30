@@ -144,9 +144,10 @@ const renderField = (field, formData, setField, setFormData) => {
           id={field.name}
           value={value}
           onChange={(v) => setField(field.name, v)}
-          placeholder={field.placeholder}
-          minHeight={field.minHeight || 240}
-        />
+           placeholder={field.placeholder}
+           minHeight={field.minHeight || 240}
+           enableTable={field.enableTable}
+         />
       ) : field.type === 'textarea' ? (
         <>
           <textarea

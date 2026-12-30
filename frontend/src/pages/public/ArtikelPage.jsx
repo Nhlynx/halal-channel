@@ -50,7 +50,7 @@ const ArtikelPage = () => {
   return (
     <PublicLayout>
       {/* Hero Editorial Sains Pangan (Scholarly Navy-Emerald Journal) */}
-      <section className="relative py-16 sm:py-20 px-4 overflow-hidden">
+      <section className="catalog-page catalog-page--article relative py-16 sm:py-20 px-4 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1532094349884-543559c3661a?w=1600&q=80"
           alt="Sains Pangan & Edukasi"
@@ -92,7 +92,7 @@ const ArtikelPage = () => {
       </section>
 
       {/* Content */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section className="catalog-content catalog-content--article max-w-7xl mx-auto px-4 py-12">
         {/* Category Strip */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200 dark:border-emerald-900/40">
           <div className="flex flex-wrap gap-2">

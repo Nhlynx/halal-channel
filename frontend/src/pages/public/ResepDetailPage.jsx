@@ -74,8 +74,8 @@ const ResepDetailPage = () => {
 
   return (
     <PublicLayout>
-      <section className="bg-[#f9f6ef]/50 dark:bg-[#0b1410] py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4">
+      <section className="public-detail public-detail--resep bg-[#f9f6ef]/50 dark:bg-[#0b1410] py-8 sm:py-12">
+        <div className="public-detail-container max-w-6xl mx-auto px-4">
           <DetailBreadcrumb
             parentTo="/resep"
             parentLabel="Resep Halal"

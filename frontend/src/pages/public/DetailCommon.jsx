@@ -46,7 +46,7 @@ export const useDetailFetch = (endpoint) => {
 /** Skeleton loading halaman detail */
 export const DetailSkeleton = () => (
   <PublicLayout>
-    <div className="max-w-5xl mx-auto px-4 py-10 space-y-6 animate-pulse">
+    <div className="public-detail public-detail-skeleton max-w-5xl mx-auto px-4 py-10 space-y-6 animate-pulse">
       <div className="skeleton h-6 w-36 rounded-lg" />
       <div className="skeleton h-72 sm:h-96 w-full rounded-2xl" />
       <div className="skeleton h-8 w-3/4 rounded-lg" />

@@ -101,7 +101,7 @@ const WisataPage = () => {
   return (
     <PublicLayout>
       {/* Hero Wisata: Nuansa Travel Explorer / Nature & Emerald Atmospheric */}
-      <section className="relative py-20 sm:py-24 px-4 text-center overflow-hidden">
+      <section className="catalog-page catalog-page--travel relative py-20 sm:py-24 px-4 text-center overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1519331379826-f10be5486c6f?w=1600&q=80"
           alt="Wisata Halal"
@@ -172,7 +172,7 @@ const WisataPage = () => {
       </section>
 
       {/* Strip Kategori & Mode Tampilan */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section className="catalog-content catalog-content--travel max-w-7xl mx-auto px-4 py-12">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap gap-2">
             {KATEGORI.map((k) => (

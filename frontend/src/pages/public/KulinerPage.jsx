@@ -126,7 +126,7 @@ const KulinerPage = () => {
   return (
     <PublicLayout>
       {/* Hero Kuliner: Nuansa Warm Gourmet / Amber Gold dengan Background Makanan */}
-      <section className="relative py-16 sm:py-20 px-4 overflow-hidden">
+      <section className="catalog-page catalog-page--food relative py-16 sm:py-20 px-4 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1600&q=80"
           alt="Kuliner Halal"
@@ -229,7 +229,7 @@ const KulinerPage = () => {
       </section>
 
       {/* Daftar Kuliner (Kartu Horizontal Editorial card-side) */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section className="catalog-content catalog-content--food max-w-7xl mx-auto px-4 py-12">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">

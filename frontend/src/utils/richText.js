@@ -6,6 +6,7 @@ const ALLOWED_TAGS = [
   'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike',
   'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote',
   'a', 'span', 'div', 'sub', 'sup',
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption',
 ];
 
 const escapeHtml = (text) =>
@@ -14,7 +15,7 @@ const escapeHtml = (text) =>
 export const sanitizeRichHtml = (html) =>
   DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'style', 'class'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'style', 'class', 'border', 'cellpadding', 'cellspacing', 'colspan', 'rowspan', 'scope'],
     ALLOW_DATA_ATTR: false,
   });
 

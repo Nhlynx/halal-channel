@@ -50,7 +50,7 @@ const ResepPage = () => {
   return (
     <PublicLayout>
       {/* Hero Dapur Halal (Warm Terracotta Cookbook Style) */}
-      <section className="relative py-16 sm:py-20 px-4 overflow-hidden">
+      <section className="catalog-page catalog-page--recipe relative py-16 sm:py-20 px-4 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=80"
           alt="Resep Halal"
@@ -105,7 +105,7 @@ const ResepPage = () => {
       </section>
 
       {/* Content */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section className="catalog-content catalog-content--recipe max-w-7xl mx-auto px-4 py-12">
         {/* Filter bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">

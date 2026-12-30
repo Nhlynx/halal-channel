@@ -42,9 +42,9 @@ const SECTIONS = [
     description: 'Tulis naskah lengkap. Gunakan toolbar untuk tebal, ukuran huruf, judul, daftar, dan tautan.',
     fields: [
       {
-        name: 'isiKonten', label: 'Naskah Utama', type: 'richtext', full: true, minHeight: 380,
-        placeholder: 'Mulai tulis artikel edukasi di sini...',
-        hint: 'Format yang dipilih akan tampil langsung di halaman detail artikel publik.',
+         name: 'isiKonten', label: 'Naskah Utama', type: 'richtext', full: true, minHeight: 380, enableTable: true,
+         placeholder: 'Mulai tulis artikel edukasi di sini...',
+         hint: 'Gunakan tombol tabel di toolbar untuk membuat tabel yang dapat diatur baris, kolom, dan selnya.',
       },
     ],
   },

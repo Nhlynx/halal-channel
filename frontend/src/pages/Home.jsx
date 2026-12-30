@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   Search, MapPin, Utensils, Flame, BookOpen, Compass,
   FlaskConical, Leaf, Phone, Mail, ChevronRight, ChevronDown,
-  LogIn, Loader2, AlertCircle, Sun, Moon, Menu, X,
+  LogIn, Loader2, AlertCircle, Sun, Moon, Menu, X, ShieldCheck,
+  BadgeCheck, ArrowUpRight, ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -13,7 +14,6 @@ import usePublicData from '../hooks/usePublicData';
 import api from '../services/api';
 import logoClean from '../assets/Logo Halal Channel (Clean).png';
 import logoFull from '../assets/Logo Halal Channel.png';
-import heroBg from '../assets/hero.png';
 import {
   WisataCard, KulinerCard, ResepCard, ArtikelCard,
   SkeletonCard, EmptyState, SectionHeader,
@@ -161,77 +161,60 @@ const Navbar = ({ onSearchFocus }) => {
 const HeroSearch = ({ searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, searchInputRef }) => (
   <section
     id="hero-search"
-    className="relative min-h-[72vh] flex items-center justify-center overflow-hidden"
-    style={{ background: 'linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 70%, #059669 100%)' }}
+    className="home-hero relative overflow-hidden"
   >
-    <div
-      className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-20"
-      style={{ backgroundImage: `url(${heroBg})` }}
-      aria-hidden="true"
-    />
-    <div
-      className="absolute inset-0 opacity-10"
-      style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '28px 28px' }}
-      aria-hidden="true"
-    />
+    <div className="home-hero-pattern" aria-hidden="true" />
+    <div className="home-container relative z-10 grid lg:grid-cols-[1.05fr_.95fr] gap-10 items-center">
+      <div className="py-14 lg:py-20">
+        <span className="home-kicker"><Leaf className="w-3.5 h-3.5" /> Platform Halal Digital</span>
+        <h1 className="home-hero-title">
+          Temukan yang halal,<br />
+          <em>jalani yang thayyib.</em>
+        </h1>
+        <p className="home-hero-copy">
+          Referensi terpercaya untuk wisata ramah Muslim, kuliner terverifikasi, resep halal,
+          dan edukasi sains pangan—dikurasi untuk keluarga Indonesia.
+        </p>
 
-    <div className="relative z-10 w-full max-w-4xl mx-auto px-4 py-16 text-center">
-      <span className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white/90 text-xs font-bold px-4 py-1.5 rounded-full mb-6 border border-white/20 tracking-wide uppercase">
-        <Leaf className="w-3.5 h-3.5" />
-        Platform Halal Digital
-      </span>
-
-      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight mb-4 tracking-tight">
-        Platform Terintegrasi Edukasi Sains,{' '}
-        <span className="text-emerald-200">Gaya Hidup Halal</span>{' '}
-        &amp; Wisata Ramah Muslim
-      </h1>
-      <p className="text-white/75 text-base sm:text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
-        Temukan destinasi wisata halal, kuliner Korea terverifikasi, resep thayyib, dan edukasi sains pangan — semuanya dalam satu platform.
-      </p>
-
-      {/* Search Bar */}
-      <div className="bg-white dark:bg-[#14231e] rounded-2xl shadow-2xl p-3 flex flex-col sm:flex-row gap-3 max-w-3xl mx-auto border border-white/30">
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari wisata, kuliner Korea, resep halal..."
-            className="input w-full pl-11 pr-4 rounded-xl bg-transparent border border-slate-200 dark:border-slate-600 focus:border-emerald-500 focus:outline-none text-slate-800 dark:text-white placeholder:text-slate-400"
-          />
+        <div className="home-search-card">
+          <div className="home-search-input">
+            <Search className="w-5 h-5" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari destinasi, kuliner, resep..."
+            />
+          </div>
+          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
+            {KATEGORI_PILLS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+          </select>
+          <button type="button" aria-label="Cari">
+            <Search className="w-4 h-4" /> Cari
+          </button>
         </div>
-        <select
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-          className="select rounded-xl bg-transparent border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold sm:w-44 focus:outline-none focus:border-emerald-500"
-        >
-          {KATEGORI_PILLS.map((k) => (
-            <option key={k.id} value={k.id}>{k.label}</option>
-          ))}
-        </select>
-        <button
-          onClick={() => { /* debounce sudah handle */ }}
-          className="btn bg-emerald-600 hover:bg-emerald-700 text-white border-0 rounded-xl font-bold px-6 gap-2 shrink-0"
-        >
-          <Search className="w-4 h-4" />
-          Cari
-        </button>
+
+        <div className="home-hero-notes">
+          <span><BadgeCheck className="w-4 h-4" /> Kurasi berbasis dokumen</span>
+          <span><ShieldCheck className="w-4 h-4" /> Referensi resmi</span>
+        </div>
       </div>
 
-      {/* Quick stats */}
-      <div className="flex flex-wrap items-center justify-center gap-5 mt-8 text-white/70 text-sm font-medium">
-        {[
-          { label: '500+ Destinasi', icon: MapPin },
-          { label: '200+ Kuliner Halal', icon: Utensils },
-          { label: '300+ Resep Thayyib', icon: Flame },
-        ].map(({ label, icon: Icon }) => (
-          <span key={label} className="flex items-center gap-1.5">
-            <Icon className="w-4 h-4 text-emerald-300" /> {label}
-          </span>
-        ))}
+      <div className="home-hero-visual">
+        <div className="home-hero-image">
+          <div className="home-hero-image-label">
+            <span className="home-live-dot" />
+            Jelajah Depok &amp; Indonesia
+          </div>
+        </div>
+        <div className="home-hero-proof">
+          <BadgeCheck className="w-6 h-6" />
+          <div>
+            <strong>Rujukan yang bisa ditelusuri</strong>
+            <span>Data halal, thayyib, dan ramah Muslim dalam satu tempat</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -239,17 +222,17 @@ const HeroSearch = ({ searchQuery, setSearchQuery, selectedCategory, setSelected
 
 /* ── CATEGORY PILLS ─────────────────────────────────────────── */
 const CategoryPills = ({ selected, setSelected }) => (
-  <section className="bg-white dark:bg-[#0f1915] border-b border-slate-100 dark:border-emerald-900/30 sticky top-16 z-40 transition-colors duration-200">
-    <div className="max-w-7xl mx-auto px-4 py-3">
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5">
+  <section className="home-category-bar">
+    <div className="home-container py-4">
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide">
         {KATEGORI_PILLS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setSelected(id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full border font-semibold text-sm whitespace-nowrap transition-all duration-150 ${
+            className={`home-category-pill ${
               selected === id
-                ? 'bg-emerald-600 border-emerald-600 text-white shadow-md'
-                : 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400'
+                ? 'is-active'
+                : ''
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -260,6 +243,65 @@ const CategoryPills = ({ selected, setSelected }) => (
     </div>
   </section>
 );
+
+const TrustStrip = () => (
+  <section className="home-trust-strip">
+    <div className="home-container grid grid-cols-2 md:grid-cols-4 gap-5">
+      {[
+        { icon: ShieldCheck, title: 'Sumber resmi', desc: 'Merujuk dokumen lembaga berwenang' },
+        { icon: BadgeCheck, title: 'Dikurasi', desc: 'Informasi diperiksa sebelum tayang' },
+        { icon: FlaskConical, title: 'Berbasis sains', desc: 'Edukasi pangan yang mudah dipahami' },
+        { icon: MapPin, title: 'Dekat denganmu', desc: 'Temukan pilihan baik di sekitar' },
+      ].map(({ icon: Icon, title, desc }) => (
+        <div key={title} className="home-trust-item">
+          <Icon className="w-5 h-5" />
+          <div><strong>{title}</strong><span>{desc}</span></div>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
+const OfficialCertificate = () => {
+  const [open, setOpen] = useState(false);
+  const certificatePath = '/assets/sertifikat/sertifikat-halal-resmi.jpeg';
+
+  return (
+    <>
+      <section className="home-certificate-section">
+        <div className="home-container">
+          <div className="home-certificate-card">
+            <div className="home-certificate-copy">
+              <span className="home-kicker"><ShieldCheck className="w-3.5 h-3.5" /> Transparansi sumber</span>
+              <h2>Kenali bukti resmi di balik informasi halal.</h2>
+              <p>
+                Halal Channel menggunakan dokumen sertifikasi resmi sebagai rujukan.
+                Lihat contoh sertifikat yang menjadi dasar verifikasi agar setiap informasi
+                dapat ditelusuri dengan lebih tenang.
+              </p>
+              <button type="button" className="home-certificate-button" onClick={() => setOpen(true)}>
+                Lihat sertifikat resmi <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </div>
+            <button type="button" className="home-certificate-preview" onClick={() => setOpen(true)} aria-label="Perbesar sertifikat resmi">
+              <img src={certificatePath} alt="Sertifikat halal resmi" />
+              <span><ExternalLink className="w-3.5 h-3.5" /> Klik untuk memperbesar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {open && (
+        <div className="home-certificate-modal" role="dialog" aria-modal="true" aria-label="Sertifikat halal resmi" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <button type="button" className="home-certificate-close" onClick={() => setOpen(false)} aria-label="Tutup sertifikat">
+            <X className="w-5 h-5" />
+          </button>
+          <img src={certificatePath} alt="Sertifikat halal resmi" />
+        </div>
+      )}
+    </>
+  );
+};
 
 /* ── HASIL PENCARIAN ─────────────────────────────────────────── */
 const SearchResults = ({ results, query, isLoading }) => {
@@ -630,7 +672,7 @@ const Home = () => {
   const isSearchMode = searchResults !== null || isSearching;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0f1915] text-slate-800 dark:text-[#f9f6ef] transition-colors duration-200">
+    <div className="home-shell min-h-screen bg-white dark:bg-[#0f1915] text-slate-800 dark:text-[#f9f6ef] transition-colors duration-200">
       {/* 1. Navbar */}
       <Navbar onSearchFocus={handleSearchFocus} />
 
@@ -645,6 +687,7 @@ const Home = () => {
 
       {/* 3. Category Pills */}
       <CategoryPills selected={selectedCategory} setSelected={setSelectedCategory} />
+      <TrustStrip />
 
       {/* 4. Konten */}
       {isSearchMode ? (
@@ -657,6 +700,7 @@ const Home = () => {
         </div>
       ) : (
         <>
+          <OfficialCertificate />
           <WisataSection />
           <KulinerSection />
           <ResepSection />
