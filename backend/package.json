@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "build": "prisma generate",
+    "prestart": "prisma migrate deploy",
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -22,11 +23,11 @@
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
-    "nodemailer": "^11.4.1"
+    "nodemailer": "^11.4.1",
+    "prisma": "^6.19.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14",
-    "prisma": "^6.19.3"
+    "nodemon": "^3.1.14"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
