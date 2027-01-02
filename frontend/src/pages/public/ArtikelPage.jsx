@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, BookOpen, Clock, Globe, ArrowRight, RotateCcw } from 'lucide-react';
+import { Search, BookOpen, Clock, Globe, ArrowRight, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import PublicLayout from '../../layouts/PublicLayout';
 import { ImgWithFallback } from '../../components/ui/ContentCard';
 import usePublicData from '../../hooks/usePublicData';
@@ -21,31 +21,34 @@ const formatDateShort = (dateStr) => {
   }
 };
 
+const PAGE_SIZE = 9;
+
 const ArtikelPage = () => {
   useDocumentTitle('Artikel & Sains Pangan — Halal Channel');
 
-  const { data: rawData, isLoading } = usePublicData('/public/edukasi');
   const [keyword, setKeyword] = useState('');
+  const [debouncedKeyword, setDebouncedKeyword] = useState('');
   const [kategori, setKategori] = useState('Semua');
-  const [filtered, setFiltered] = useState([]);
+  const [page, setPage] = useState(1);
 
+  // Debounce pencarian agar tidak memanggil API setiap ketikan
   useEffect(() => {
-    let result = rawData;
-    if (keyword.trim()) {
-      const q = keyword.toLowerCase();
-      result = result.filter(
-        (a) =>
-          a.judul?.toLowerCase().includes(q) ||
-          a.ringkasan?.toLowerCase().includes(q) ||
-          (a.sumber || a.penulis)?.toLowerCase().includes(q)
-      );
-    }
-    if (kategori !== 'Semua') result = result.filter((a) => a.kategori === kategori);
-    setFiltered(result);
-  }, [rawData, keyword, kategori]);
+    const handler = setTimeout(() => {
+      setDebouncedKeyword(keyword.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [keyword]);
 
-  const featured = filtered.length > 0 ? filtered[0] : null;
-  const restArticles = filtered.length > 1 ? filtered.slice(1) : [];
+  const { data: articles, pagination, isLoading } = usePublicData('/public/edukasi', {
+    page,
+    limit: PAGE_SIZE,
+    ...(debouncedKeyword ? { q: debouncedKeyword } : {}),
+    ...(kategori !== 'Semua' ? { kategori } : {}),
+  });
+
+  const featured = articles.length > 0 ? articles[0] : null;
+  const restArticles = articles.length > 1 ? articles.slice(1) : [];
 
   return (
     <PublicLayout>
@@ -100,7 +103,10 @@ const ArtikelPage = () => {
               <button
                 key={k}
                 type="button"
-                onClick={() => setKategori(k)}
+                onClick={() => {
+                  setKategori(k);
+                  setPage(1);
+                }}
                 className={`btn btn-sm rounded-xl font-bold border transition ${
                   kategori === k
                     ? 'bg-slate-900 dark:bg-[#dec684] text-white dark:text-slate-950 border-transparent'
@@ -117,7 +123,9 @@ const ArtikelPage = () => {
               type="button"
               onClick={() => {
                 setKeyword('');
+                setDebouncedKeyword('');
                 setKategori('Semua');
+                setPage(1);
               }}
               className="btn btn-sm btn-ghost text-slate-500 gap-1"
             >
@@ -241,6 +249,31 @@ const ArtikelPage = () => {
                     </div>
                   </Link>
                 ))}
+              </div>
+            )}
+
+            {/* Pagination server-side */}
+            {pagination && pagination.totalPages > 1 && (
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="btn btn-sm rounded-xl border-slate-200 dark:border-[#223831] gap-1"
+                >
+                  <ChevronLeft className="w-4 h-4" /> Sebelumnya
+                </button>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Halaman {pagination.currentPage} dari {pagination.totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= pagination.totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="btn btn-sm rounded-xl border-slate-200 dark:border-[#223831] gap-1"
+                >
+                  Berikutnya <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             )}
           </div>

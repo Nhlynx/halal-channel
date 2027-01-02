@@ -19,7 +19,7 @@ import {
 const ArtikelDetailPage = () => {
   const { id } = useParams();
   const { item, isLoading, error } = useDetailFetch(`/public/edukasi/${id}`);
-  const { data: allArticles } = usePublicData('/public/edukasi');
+  const { data: allArticles } = usePublicData('/public/edukasi', { limit: 3, excludeId: id });
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

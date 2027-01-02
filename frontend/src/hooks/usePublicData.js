@@ -11,31 +11,49 @@ import api from '../services/api';
  */
 const usePublicData = (endpoint, params = {}) => {
   const [data, setData] = useState([]);
+  const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const fetchData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const { data: res } = await api.get(endpoint, { params });
-      if (res?.success) {
-        setData(Array.isArray(res.data) ? res.data : []);
-      } else {
-        setError(res?.message || 'Gagal memuat data.');
-      }
-    } catch (err) {
-      setError('Tidak dapat terhubung ke server. Pastikan backend aktif.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [endpoint]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reloadKey, setReloadKey] = useState(0);
+  const paramsKey = JSON.stringify(params || {});
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    let active = true;
+    const parsedParams = JSON.parse(paramsKey);
 
-  return { data, isLoading, error, refetch: fetchData };
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const { data: res } = await api.get(endpoint, { params: parsedParams });
+        if (!active) return;
+        if (res?.success) {
+          setData(Array.isArray(res.data) ? res.data : []);
+          setPagination(res.pagination || null);
+        } else {
+          setData([]);
+          setPagination(null);
+          setError(res?.message || 'Gagal memuat data.');
+        }
+      } catch {
+        if (!active) return;
+        setData([]);
+        setPagination(null);
+        setError('Tidak dapat terhubung ke server. Pastikan backend aktif.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    };
+
+    fetchData();
+    return () => {
+      active = false;
+    };
+  }, [endpoint, paramsKey, reloadKey]);
+
+  const refetch = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  return { data, pagination, isLoading, error, refetch };
 };
 
 export default usePublicData;

@@ -49,6 +49,42 @@ const formatEdukasi = (e) => ({
   createdAt: e.createdAt,
 });
 
+// Versi ringkas untuk endpoint daftar/pencarian (tanpa isiKonten agar payload kecil)
+const formatEdukasiSummary = (e) => {
+  const plainContent = e.isiKonten
+    ? String(e.isiKonten).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+    : '';
+
+  return {
+    id: e.id,
+    judul: e.judul,
+    slug: e.slug,
+    kategori: e.kategoriEdukasi?.namaKategori || 'Sains Pangan',
+    penulis: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
+    sumber: e.penulis || e.admin?.namaLengkap || 'Tim Halal Channel',
+    ringkasan: e.ringkasan || (plainContent ? `${plainContent.slice(0, 180)}...` : ''),
+    statusPublikasi: e.statusPublikasi === 'Published' ? 'PUBLISHED' : 'DRAFT',
+    waktuBaca: `${Math.max(3, Math.ceil((e.isiKonten?.length || 500) / 400))} menit`,
+    foto: e.foto || 'https://images.unsplash.com/photo-1532094349884-543559c3661a?w=800&q=80',
+    createdAt: e.createdAt,
+  };
+};
+
+// Field yang cukup diambil untuk endpoint daftar artikel
+const edukasiSummarySelect = {
+  id: true,
+  judul: true,
+  slug: true,
+  penulis: true,
+  ringkasan: true,
+  isiKonten: true,
+  statusPublikasi: true,
+  foto: true,
+  createdAt: true,
+  kategoriEdukasi: { select: { namaKategori: true } },
+  admin: { select: { namaLengkap: true } },
+};
+
 const formatResep = (r) => {
   const bahanText =
     Array.isArray(r.bahanResep) && r.bahanResep.length > 0
@@ -311,7 +347,7 @@ const getPublicResepById = async (req, res) => {
  * GET /api/public/edukasi
  */
 const getPublicEdukasi = async (req, res) => {
-  const { q } = req.query;
+  const { q, kategori, page, limit, excludeId } = req.query;
   try {
     const where = {};
     if (q) {
@@ -321,14 +357,42 @@ const getPublicEdukasi = async (req, res) => {
         { isiKonten: { contains: q } },
       ];
     }
+    if (kategori && kategori !== 'Semua') {
+      where.kategoriEdukasi = { namaKategori: kategori };
+    }
+    if (excludeId) {
+      where.id = { not: excludeId };
+    }
+
+    const hasPagination = page !== undefined || limit !== undefined;
+    if (hasPagination) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 9));
+      const [totalItems, list] = await Promise.all([
+        prisma.edukasi.count({ where }),
+        prisma.edukasi.findMany({
+          where,
+          select: edukasiSummarySelect,
+          orderBy: { createdAt: 'desc' },
+          skip: (pageNum - 1) * limitNum,
+          take: limitNum,
+        }),
+      ]);
+      const totalPages = Math.max(1, Math.ceil(totalItems / limitNum));
+      return res.status(200).json({
+        success: true,
+        pagination: { currentPage: pageNum, totalPages, totalItems, limit: limitNum },
+        data: list.map(formatEdukasiSummary),
+      });
+    }
 
     const list = await prisma.edukasi.findMany({
       where,
-      include: { kategoriEdukasi: true, admin: true },
+      select: edukasiSummarySelect,
       orderBy: { createdAt: 'desc' },
     });
 
-    return res.status(200).json({ success: true, data: list.map(formatEdukasi) });
+    return res.status(200).json({ success: true, data: list.map(formatEdukasiSummary) });
   } catch (error) {
     console.error('Error getPublicEdukasi:', error);
     return res.status(500).json({ success: false, message: 'Gagal memuat artikel edukasi.' });
@@ -462,11 +526,11 @@ const searchAll = async (req, res) => {
                   ],
                 }
               : {},
-            include: { kategoriEdukasi: true, admin: true },
+            select: edukasiSummarySelect,
             take: 10,
           })
           .then((r) => {
-            edukasi = r.map(formatEdukasi);
+            edukasi = r.map(formatEdukasiSummary);
           })
       );
     }

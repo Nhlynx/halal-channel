@@ -515,8 +515,9 @@ const ResepSection = () => {
 
 /* ── SECTION ARTIKEL ─────────────────────────────────────────── */
 const ArtikelSection = () => {
-  const { data, isLoading } = usePublicData('/public/edukasi');
+  const { data, pagination, isLoading } = usePublicData('/public/edukasi', { limit: 4 });
   const preview = data.slice(0, 4);
+  const totalItems = pagination?.totalItems ?? data.length;
 
   return (
     <section id="artikel" className="py-14 bg-white dark:bg-[#0f1915] transition-colors duration-200">
@@ -534,7 +535,7 @@ const ArtikelSection = () => {
             ? <EmptyState title="Belum ada artikel" />
             : preview.map((item) => <ArtikelCard key={item.id} item={item} />)}
         </div>
-        {!isLoading && data.length > 4 && (
+        {!isLoading && totalItems > 4 && (
           <div className="text-center mt-8">
             <Link to="/artikel" className="btn btn-outline border-blue-500 text-blue-600 dark:text-blue-400 hover:bg-blue-500 hover:text-white hover:border-blue-500 rounded-xl gap-2">
               Lihat Semua Artikel <ChevronRight className="w-4 h-4" />
